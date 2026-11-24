@@ -185,6 +185,9 @@ script's. For `arc`, all four steps apply.
    - `arc` adds: the remote head, deployed SHAs and the PRs the default branch is ahead by, open PRs with checks
      and a bot mark, red runs and the last deploy per workflow, issues and flagged issues, worktrees, unmerged
      branches, live plans and roadmap rows (full level).
+   - both views: `project checks`, when the project has an executable `scripts/status-checks.sh` (one line per
+     check). A line that reports something to act on goes under Waiting on <Owner>; a clean or "not checked" line
+     is left out of the view.
    A section a project lacks is left out or says why. A section that says `unknown` stays unknown in the view.
 
    **The away moment** is the start of the most recent gap of 30 minutes or more between the owner's messages in

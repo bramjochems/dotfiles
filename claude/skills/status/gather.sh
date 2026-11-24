@@ -148,6 +148,10 @@ python3 -I "$(dirname "$self")/waves.py" "$root" --cache $([ "$view" = now ] && 
 # shown first. Silent when none is open, the label is missing or gh fails.
 [ -n "$R" ] && gh_ issue list -R "$R" --label alarm --state open --limit 100 --json title,body,createdAt \
   -q "$(cat "$(dirname "$self")/alarm-line.jq")" > "$tmp/alarms" &
+# Project checks: an executable scripts/status-checks.sh in the main checkout, owned by the project, prints one
+# line per check. It runs in parallel with the gh calls above, so it adds no wall time unless it is the slowest.
+[ -x "$main_root/scripts/status-checks.sh" ] && (cd "$main_root" && timeout 20 scripts/status-checks.sh 2>/dev/null \
+  || echo "project checks: failed or timed out") > "$tmp/checks" &
 declared=""
 [ -n "$status_file" ] && declared=$(awk 'NR==1 && $0!="---"{exit} NR>1 && /^---/{exit} /^mode:/{print $2}' "$status_file")
 
@@ -334,6 +338,7 @@ fetch_note="fetched just now"
 if [ -n "$fetch_pid" ]; then wait "$fetch_pid" 2>/dev/null || fetch_note="fetch failed or timed out: origin may be stale"; fi
 wait  # the runs list, and in arc the parallel sections
 echo; echo "## alarms"; cat "$tmp/alarms" 2>/dev/null
+[ -s "$tmp/checks" ] && { echo; echo "## project checks (scripts/status-checks.sh)"; cat "$tmp/checks"; }
 runs=$(cat "$tmp/runs.json" 2>/dev/null); runs_ok=1
 printf '%s' "$runs" | jq -e 'type == "array"' >/dev/null 2>&1 || runs_ok=0
 # Deploy workflows: name matches the deploy regex, or "infra" without being a CI/build/check job.
