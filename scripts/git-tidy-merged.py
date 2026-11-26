@@ -15,9 +15,9 @@ A branch is deleted only if ALL of these hold:
      PR that was closed without merging. If gh cannot answer, keep.
   3. If it is checked out in a linked worktree: the worktree has no modified,
      staged or untracked files, is not locked (unless the lock's pid is dead),
-     no live Claude session and no process has its cwd inside it, it is not a
-     .claude/worktrees agent worktree in a repo with a live session, and every
-     directory in it is ours to delete. Then `git worktree remove` (never
+     no live Claude session and no process has its cwd inside it, and every
+     directory in it is ours to delete. A running agent holds its worktree
+     through the lock (live pid); a recently active one is kept by rule 4. Then `git worktree remove` (never
      --force), then the branch.
   4. In a repo with a live Claude session: no commit, ref update or worktree
      creation for it in the last --hours (default 12), unless 2(b)'s exact
@@ -281,10 +281,6 @@ class Repo:
         for pid, cwd in self.proc_cwds:
             if inside(cwd, path):
                 return "worktree-in-use", f"process {pid} has its cwd in the worktree"
-        inside_sessions = [s for s in self.sessions if "(above, " not in s["name"]]
-        if (inside_sessions or self.lock_pids_live) and inside(path, self.main / ".claude" / "worktrees"):
-            names = ", ".join(s["name"] for s in inside_sessions) or "lock holder"
-            return "agent-worktree-live-repo", f"Claude agent worktree while a session is live in this repo ({names})"
         st = git(path, "--no-optional-locks", "status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none")
         if st.returncode != 0 or st.stderr.strip():
             return "worktree-dirty", f"git status failed or warned: {(st.stderr.strip() or 'error')[:120]}"
