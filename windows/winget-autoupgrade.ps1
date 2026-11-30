@@ -33,7 +33,10 @@ function Send-Ping($slug, $code, $lines) {
   $f = Join-Path $dir 'hc-ping-url.txt'
   if (-not (Test-Path $f)) { return }
   $body = (@("exit $code") + ($lines | Where-Object { $_ -match '\) Found |Successfully installed|failed|error' })) -join "`n"
-  try { Invoke-RestMethod -Method Post -Uri "$((Get-Content $f -Raw).Trim())/$slug/$code" -Body $body -TimeoutSec 15 | Out-Null }
+  # Healthchecks only accepts exit status 0-255 (404 otherwise) and winget's are
+  # large negative HRESULTs, so send 0/1; the real code is in the body.
+  $status = if ($code -eq 0) { 0 } else { 1 }
+  try { Invoke-RestMethod -Method Post -Uri "$((Get-Content $f -Raw).Trim())/$slug/$status" -Body $body -TimeoutSec 15 | Out-Null }
   catch { "healthchecks ping failed: $_" | Write-Log }
 }
 
