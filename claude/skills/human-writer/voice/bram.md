@@ -250,3 +250,11 @@ Open gaps: mail to customers, French, more long mails he typed himself.
 ### Edits
 
 (none yet)
+
+**2026-11-23, mail to a colleague about her two PRs.** The draft had a paragraph per PR, a
+paragraph on GitHub checks and Vercel previews, an open question for later, and credit ("dus goed
+gevonden"). Bram kept only what she has to act on: "Scherpere coverfoto's in de kennisbank (#438):
+klopt. Hetzelfde probleem speelde ook op nog een hoop andere plaatsen: ... Ik heb die ook allemaal
+consistent gemaakt, kun je deze preview link bekijken ..." and signed "Gr, Bram".
+Suggests: to a colleague, cut status and background she needn't act on; one-word confirmation
+("klopt") instead of praise; end with the concrete ask. Background goes in conversation, not the mail.

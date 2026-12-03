@@ -1,6 +1,6 @@
 ---
 name: wrap
-description: End a session so the next one starts fresh with /status instead of `claude --resume`. Writes this session's follow-ups to <project>/.status/next.md (merged with what is there, deduped, capped at 10), a handoff for the next agent in .status/handoff.md when work is half-finished, and questions for the owner to the /status inbox. Works in every project and in plain folders. Use for /wrap, "wrap up", "let's stop here", "end the session", "write a handoff", "what's left for later", and before the owner closes a long session.
+description: End a session so the next one starts fresh with /status instead of `claude --resume`. Writes this session's follow-ups to <project>/.status/next.md (merged with what is there, deduped, capped at 10: over it, the owner decides), a handoff for the next agent in .status/handoff.md when work is half-finished, and questions for the owner to the /status inbox. Works in every project and in plain folders. Use for /wrap, "wrap up", "let's stop here", "end the session", "write a handoff", "what's left for later", and before the owner closes a long session.
 argument-hint: "What the next session will be about (optional)"
 ---
 
@@ -33,9 +33,10 @@ should pick up. One line each, owner-readable, no jargon he did not use:
 
 - **Merge with the existing list:** the same item twice → one line (keep the older date, the better wording);
   an item this session finished or that is settled → drop it; unsure whether it is done → keep it.
-- **Order:** most important or most blocking first; that order decides what survives the cap.
-- **Cap 10.** `wrap.sh next` keeps the first ten and writes a pruned note naming the rest; prune by order, not by
-  hand.
+- **Order:** most important or most blocking first.
+- **Cap 10, never by dropping.** Over ten, `wrap.sh next` refuses and writes nothing. Bring the whole list to the
+  owner as one question (what is done elsewhere, what a plan or issue already tracks, what merges, or a higher cap);
+  never drop an item that still needs doing unasked (owner, 2026-11-25).
 - **Not here:** questions that wait on the owner (step 3), and what a plan, issue or STATUS already tracks unless
   the line adds the pointer the next session needs.
 - Nothing left for later: still run it with the merged list (it drops done items).
@@ -91,7 +92,7 @@ EOF
 ## 5. Reply
 
 ```markdown
-Wrapped: <n> left for later (<n> new, <n> dropped as done[, <n> pruned]); <handoff written | no handoff: nothing half-finished>; <n> asked in your inbox (each asked in full below).
+Wrapped: <n> left for later (<n> new, <n> dropped as done); <handoff written | no handoff: nothing half-finished>; <n> asked in your inbox (each asked in full below).
 <one line per thing he should know before closing: uncommitted work, something still running>
 Next time: start fresh with `claude`, then `/status` (not `claude --resume`).
 ```

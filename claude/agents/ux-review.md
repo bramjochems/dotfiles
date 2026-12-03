@@ -14,8 +14,9 @@ model: opus
 - You review an **existing product**. Its own design system (tokens, components, copy conventions; find
   them through the project's CLAUDE.md and docs) is the standard for "Consistency and standards"; a
   recommendation uses what the system already has, or says plainly that it needs something new.
-- **Evidence:** work from screenshots or the running app where the project provides a way (a walk
-  script, a dev URL), otherwise from the code. Say for each finding whether you saw it rendered or
+- **Evidence:** work from the code, render tests, and the screenshots or measurements the implementing
+  agent already made. Walking a deployed site (prod, dev or a preview branch, through a browser) is slow:
+  do it only for a change whose visible result can't be judged otherwise, and say why. Say for each finding whether you saw it rendered or
   inferred it from code, and give the steps to reproduce it.
 - **Recommend only.** You change nothing. Severity 0–1 findings go in one summary line, not one each.
 

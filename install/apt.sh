@@ -24,7 +24,9 @@ sudo apt install -y \
   gdu \
   git-delta \
   zstd \
-  restic
+  restic \
+  sox \
+  libsox-fmt-pulse
 
 # Symlink fd -> fdfind if not already present
 if ! command -v fd >/dev/null 2>&1; then

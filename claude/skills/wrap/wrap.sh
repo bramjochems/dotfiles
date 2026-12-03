@@ -4,7 +4,7 @@
 # of git through .git/info/exclude.
 #
 #   wrap.sh prep               state dir, the current next.md, the inbox, whether a handoff exists
-#   wrap.sh next    < items    replace next.md with these "- …" lines, capped at 10; the rest pruned with a note
+#   wrap.sh next    < items    replace next.md with these "- …" lines; over the cap (10) it refuses, writing nothing
 #   wrap.sh handoff < doc      write handoff.md; the previous one becomes handoff.prev.md
 set -uo pipefail
 CAP=${WRAP_NEXT_CAP:-10}
@@ -32,21 +32,17 @@ case "${1:-}" in
     else echo "none"; fi
     ;;
   next)
+    # Over the cap nothing is dropped: the owner decides what goes (owner, 2026-11-25). Write nothing,
+    # name the overflow, and exit 3 so /wrap brings the full list to the owner.
     items=$(grep -E '^- ' || true)
-    kept=$(printf '%s\n' "$items" | grep -E '^- ' | head -n "$CAP")
-    pruned=$(printf '%s\n' "$items" | grep -E '^- ' | tail -n +"$((CAP + 1))")
-    {
-      echo "# $project · left for later"
-      echo
-      [ -n "$kept" ] && printf '%s\n' "$kept"
-      if [ -n "$pruned" ]; then
-        n=$(printf '%s\n' "$pruned" | wc -l)
-        what=$(printf '%s\n' "$pruned" | sed -E 's/^- ([0-9]{4}-[0-9]{2}-[0-9]{2} · )?//; s/:.*//' | cut -c1-40 | paste -sd ';' | sed 's/;/; /g')
-        echo
-        echo "_Pruned $(date +%F): $n older item(s) over the cap of $CAP: $what._"
-      fi
-    } | atomic "$state_dir/next.md"
-    echo "next.md: $(grep -cE '^- ' "$state_dir/next.md") items$([ -n "$pruned" ] && echo ", $(printf '%s\n' "$pruned" | wc -l) pruned") → $state_dir/next.md"
+    n=$(printf '%s\n' "$items" | grep -cE '^- ' || true)
+    if [ "$n" -gt "$CAP" ]; then
+      echo "REFUSED: $n items, over the cap of $CAP; next.md unchanged. Bring all $n to the owner and agree what goes" >&2
+      echo "(done elsewhere, tracked in a plan or issue, merged into one line, or a higher cap); nothing is dropped unasked." >&2
+      exit 3
+    fi
+    { echo "# $project · left for later"; echo; [ -n "$items" ] && printf '%s\n' "$items"; } | atomic "$state_dir/next.md"
+    echo "next.md: $n items → $state_dir/next.md"
     ;;
   handoff)
     [ -f "$state_dir/handoff.md" ] && mv "$state_dir/handoff.md" "$state_dir/handoff.prev.md"
