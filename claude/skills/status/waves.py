@@ -83,7 +83,8 @@ def bindings(root):
         out["plans"] = first_code(binding(b, r"^Plans directory"))
         out["roadmap"] = first_code(binding(b, r"^Roadmap"))
         cap = binding(b, r"^Now cap")
-        m = re.search(r"\d+", cap)
+        # A small standalone integer only: dates and "cap-of-3" in prose are not the cap.
+        m = None if re.search(r"\bno cap\b", cap, re.I) else re.search(r"(?<![\w-])(\d{1,2})(?![\w-])", cap)
         if m:
             out["cap"], out["cap_source"] = int(m.group()), "bindings"
     if not out["plans"]:  # before the bindings exist: the usual places
