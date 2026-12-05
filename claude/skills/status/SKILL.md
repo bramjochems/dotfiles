@@ -1,6 +1,6 @@
 ---
 name: status
-description: Show where the current project stands in one fixed, screen-sized shape, and keep the owner's inbox. Works in every project; reads the project's planning docs through its agentic-workflow bindings when it has them, and git, gh and Claude session logs otherwise. `/status now` (the default) is what changed since the owner was away, what waits on him, what was decided for him, what runs and what got done today, and writes a pane file for a tmux side pane; `/status arc` is the efforts as Now / Next / Later with progress and maintenance (or, without planning docs, recent sessions, open PRs and unmerged work), and writes arc.md; `/status overview` is every project at once (a list plus a short digest each, read-only). Also defines how the orchestrator asks the owner (the inbox) and how it ends every report. Use for /status, "status?", "where are we", "how do all my projects stand", "what was I doing", "what's open", "what waits on me", after a session was killed, and whenever you are about to ask the owner something.
+description: Show where the current project stands in one fixed, screen-sized shape, and keep the owner's inbox. Works in every project; reads the project's planning docs through its agentic-workflow bindings when it has them, and git, gh and Claude session logs otherwise. `/status now` (the default) is what changed since the owner was away, what waits on him, what runs and what got done today, and writes a pane file for a tmux side pane; `/status arc` is the efforts as Now / Next / Later with progress and maintenance (or, without planning docs, recent sessions, open PRs and unmerged work), and writes arc.md; `/status overview` is every project at once (a list plus a short digest each, read-only). Also defines how the orchestrator asks the owner (the inbox) and how it ends every report. Use for /status, "status?", "where are we", "how do all my projects stand", "what was I doing", "what's open", "what waits on me", after a session was killed, and whenever you are about to ask the owner something.
 ---
 
 # Status
@@ -34,7 +34,7 @@ the view: never render or repeat it in the chat, and no Read, grep or other call
 
 **Read-only toward the repo and GitHub.** No commits, no doc edits (not even STATUS), no GitHub writes. The gather
 script runs one `git fetch` (remote-tracking refs only). The only writes are in the state dir `.status/` in the
-main checkout, which git ignores through `.git/info/exclude`: `now.md`, `arc.md`, `waiting.md`, `decided.md`,
+main checkout, which git ignores through `.git/info/exclude`: `now.md`, `arc.md`, `waiting.md`,
 `seen`, `waves-issues.json`. When the view shows something wrong in the docs (STATUS stale, a ROADMAP row that disagrees), say so in one
 line under the view; fixing it is separate work.
 
@@ -82,14 +82,14 @@ not move `seen` (only `--seen` does, which `/status` passes). The renderer is `r
 
 ## Asking the owner: three tiers
 
-Every choice you meet while working falls in one tier. This is a first calibration: the "Decided for you" block
-is where the owner sees the middle tier and vetoes, and each veto or "you could have just done that" moves an
+Every choice you meet while working falls in one tier. This is a first calibration: the owner sees the middle tier in
+your report and the effort's decisions log and vetoes there, and each veto or "you could have just done that" moves an
 example between tiers here.
 
 | Tier | When | What you do |
 |---|---|---|
 | **Ask** | irreversible; outward-facing (a customer, a partner, a lawyer, a public page); costs money; changes scope or design direction; goes against a stated preference of the owner; one of the project's owner's gates | the inbox procedure below, then wait |
-| **Decide and notify** | reversible, within an established pattern, with a clear best option | do it, append a line to `decided.md`, mention it in your report |
+| **Decide and notify** | reversible, within an established pattern, with a clear best option | do it, log it in the effort plan's decisions log (the commit message when there is no plan), mention it in your report |
 | **Decide silently** | mechanical; a rule already decides it | do it |
 
 Examples (the project's own gates, from its bindings and `CLAUDE.md`, come first):
@@ -123,6 +123,8 @@ text** (the link's URL not counted). Detail lives behind the link (PR, plan, scr
   asked again keeps its reference, in the chat and in this line, so the owner can answer by it.
 - Kinds that belong here: a decision, a merge, a deploy go, a command for the owner to run, something to send.
   Only what a session actually put to the owner; a green PR nobody asked about is not an inbox item.
+- A plan's forks are not asked line by line: one line asks for the grill sitting (methodology §3a), and the
+  sitting settles them.
 
 **Asking is a procedure, in this order:**
 
@@ -132,7 +134,10 @@ text** (the link's URL not counted). Detail lives behind the link (PR, plan, scr
    which you recommend and why · Undo: <how, or that it can't be> · If you don't answer: <the default, from when> ·
    Why you. At most three per message; never "all recommendations is a fine answer". The inbox line is only the
    index: when you ask again, send the whole block again.
-3. When he answers, remove the line, then act. A partial answer rewrites the line to what is still open.
+3. When the owner answers, log the answer where the question came from (a review's question: its findings-log
+   entry, `closed_by: owner`), remove the line, then act. A partial answer rewrites the line to what is still open.
+   Only the owner's answer closes a question. A line that became moot (the PR closed, the work dropped) is removed
+   with `closed_by: agent: <why>` in the same place.
 
 Step 1 is `gather.sh now --render --ask "<line without date and session>"` (it adds both) when you are about to
 show the view anyway; otherwise append the line yourself in the shape above.
@@ -141,11 +146,11 @@ show the view anyway; otherwise append the line yourself in the shape above.
 from him continues. When a question comes up in running work, park that work (it goes on the Parked line of your
 report, with the question kept in its plan or scratch file) and ask when a slot frees. The one exception is a
 live prod incident (prod down, data loss or a security issue): ask it at once, even as an eighth item. Nothing else
-may exceed the cap.
+may exceed the cap. **Never decide, answer or drop an owner's question yourself to free a slot:** the cap exists
+so the owner keeps focus and sees asks pile up, and a parked question is that signal.
 
-**`decided.md`** has the same shape, one line per decision, newest last, with what you chose and the alternative:
-`- 2026-11-20 18:35 · <Effort>: <what you chose> (not <alternative>). [<link name>](<url>) (<session>)`.
-Lines older than 7 days are dropped when `/status` reconciles.
+**`decided.md`** is retired (5 Dec 2026): it was barely used; decide-and-notify decisions go in the effort's decisions
+log.
 
 ## Reporting while working
 
@@ -204,7 +209,7 @@ script's. For `arc`, all four steps apply.
      the deploy ran): remove it;
    - older than 2 days: keep it, and mark it `(asked Ddd D Mmm, still open?)` in the view;
    - asked by a session that `claude agents` no longer lists: keep it, mark it `(asking session gone)`.
-   Add any open question from step 1.1 that has no line. Drop lines older than 7 days from `decided.md`.
+   Add any open question from step 1.1 that has no line.
 
 **Other sessions** come from the sessions section, which leaves out the session running `/status`: one line each
 with name, kind, `busy`/`idle` (interactive) or state (background), last activity and branch. A background session
@@ -269,7 +274,7 @@ renderer, not the chat, when the shape needs to change.
 - Committed: <n> commits on <branch>: <the gist in a few words>   (only when there is no remote)
 - Deployed: <env> HH:MM (<what, as names>) | <env> FAILED HH:MM
 - Red on main: <workflow> since HH:MM
-- New: <n> items in your inbox (<numbers>); <n> decided for you; <n> issues filed (by your sessions)
+- New: <n> items in your inbox (<numbers>); <n> issues filed (by your sessions)
 (nothing: "Nothing changed since HH:MM.")
 
 ## Where you left off                      (minimal level only)
@@ -284,9 +289,6 @@ Handoff for the next agent (<Ddd D Mmm HH:MM>): .status/handoff.md   (when it is
 ## Waiting on <Owner> (<n> of 7)
 1. <line from waiting.md, without the date and session; age mark if older than 2 days>
 Standing (STATUS): <short names, semicolon-separated>
-
-## Decided for you (last 24h) · veto by saying which
-- HH:MM <Effort>: <what was chosen>
 
 ## Waves
 - Close due: <wave> (<all N issues closed | plan unchanged for N days>) | Now holds <n> waves, cap <c> | <n> proposed/active plans with no ROADMAP line: <names>
@@ -313,7 +315,7 @@ Other view: /status arc
 - **The INBOX FULL line** appears only when `waiting.md` holds 7 items; otherwise leave it and its blank line out.
 - **Since you were away** covers the time since the away moment from the gather output. The script cannot tell
   what the owner already saw, so his own merges show too; an agent that finished is your reply's, not the view's.
-  At most four merges named, then `+N more (Done today)`. Its `New` line counts inbox and decided lines dated after
+  At most four merges named, then `+N more (Done today)`. Its `New` line counts inbox lines dated after
   the away moment.
 - **Where you left off** (minimal level) answers "what was I doing": the newest entry of the last-sessions section
   (this session is already left out), and what that checkout still holds uncommitted or unmerged. Leave it out
@@ -322,8 +324,6 @@ Other view: /status arc
   items go on the Standing line (leave the line out at minimal level or when there are none). Nothing else goes
   here: a green PR, a bot PR or prod behind main are Maintenance unless a session asked the owner about them (then
   they are an inbox line).
-- **Decided for you** is `decided.md`'s last 24 hours, newest first, at most five lines, then `+N more
-  (decided.md)`. Leave the block out when it is empty.
 - **Left for later** is `next.md` (see /wrap), first four items and a count; the handoff line shows only while
   `handoff.md` was written at or after the newest earlier session's last activity (10 minutes slack).
 - **Waves** is `waves.py --attention` (next to this script), one line per item: close due, Now above the cap, a Now
@@ -338,7 +338,7 @@ Other view: /status arc
   merge; mention it only under Done today when it says something (a STATUS update about a deploy does). When the
   gather output says the fetch failed, add `(origin not fetched)` to the Merged line.
 
-The script writes `now.md` and (with `--seen`) `seen`, and prunes `decided.md`; there is no separate write step.
+The script writes `now.md` and (with `--seen`) `seen`; there is no separate write step.
 
 ## 5. `arc`
 
@@ -431,14 +431,13 @@ Inbox: <n> of 7 → /status now
 
 All in the state dir from the gather output (`<main checkout>/.status/`; it already exists), written atomically
 (`cat > "$f.tmp" <<'EOF' … EOF` then `mv "$f.tmp" "$f"`), so a pane never shows half a file. For `now` the script
-writes them; for `arc`, write arc.md, any inbox or decided changes and `seen` in one Bash call:
+writes them; for `arc`, write arc.md, any inbox changes and `seen` in one Bash call:
 
 | File | Written by | Content |
 |---|---|---|
 | `now.md` | `gather.sh now --render` (`/status now`, a bare `/status`, the shell) | the `now` view |
 | `arc.md` | `/status arc` | the `arc` view, byte for byte |
 | `waiting.md` | the asking procedure; step 1.4 | the inbox |
-| `decided.md` | Decide and notify; step 1.4 prunes | the decisions |
 | `seen` | every `/status` run (`--seen`), after the view is shown | the current time, `date -Iseconds` |
 | `next.md` | `/wrap` | follow-ups for later, at most 10 |
 | `waves-issues.json` | `waves.py --cache` (run by `gather.sh`) | the issue states of its last `gh issue list`, for the overview and the SessionStart hook |

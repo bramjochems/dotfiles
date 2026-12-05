@@ -453,13 +453,7 @@ def render_now(secs, args):
         write_atomic(wpath, "\n".join(existing + [line]) + "\n")
         waiting.append(line)
 
-    dpath = os.path.join(state_dir, "decided.md")
-    decided_all = [l for l in read_lines(dpath) if l.startswith("- ")]
-    if args["seen"]:  # /status reconciles: drop decisions older than 7 days
-        keep = [l for l in read_lines(dpath) if not (l.startswith("- ") and (line_time(l) or NOW) < NOW - timedelta(days=7))]
-        if len(keep) != len(read_lines(dpath)):
-            write_atomic(dpath, "\n".join(keep) + "\n")
-    decided = [l for l in decided_all if (line_time(l) or NOW) >= NOW - timedelta(hours=24)]
+    decided_all, decided = [], []  # decided.md retired 5 Dec 2026: decisions go in the effort's decisions log
 
     out = []
     B = out.append
@@ -502,7 +496,7 @@ def render_now(secs, args):
     new_in = [l for l in waiting if (line_time(l) or away) > away]
     new_dec = [l for l in decided_all if (line_time(l) or away) > away]
     if new_in or new_dec:
-        since.append(f"- New: {len(new_in)} in your inbox; {len(new_dec)} decided for you")
+        since.append(f"- New: {len(new_in)} in your inbox")
 
     # ---- header
     running_items = []

@@ -585,10 +585,4 @@ fi
 # ---------------------------------------------------------------- inbox
 echo; echo "## inbox ($state_dir/waiting.md)"
 grep -E '^- ' "$state_dir/waiting.md" 2>/dev/null || echo "(empty)"
-echo; echo "## decided ($state_dir/decided.md, last 24h)"
-cutoff=$(date -d '-24 hours' +%s)
-grep -E '^- ' "$state_dir/decided.md" 2>/dev/null | while IFS= read -r l; do
-  ts=$(printf '%s' "$l" | sed -nE 's/^- ([0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}).*/\1/p')
-  [ -n "$ts" ] && [ "$(epoch "$ts")" -ge "$cutoff" ] && printf '%s\n' "$l"
-done | or_none
 exit 0

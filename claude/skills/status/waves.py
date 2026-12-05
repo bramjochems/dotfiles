@@ -296,8 +296,15 @@ def collect(path=".", offline=False, cache=False):
     if structured:
         for s in SECTIONS:
             rep[s] = [wave(e, e["plan"], s) for e in secs[s]]
-        if len(secs["now"]) > b["cap"]:
-            rep["attention"].append({"kind": "cap", "text": f"Now holds {len(secs['now'])} waves, cap {b['cap']}"})
+        # Now is the work in flight (methodology §3): Now rows plus plans marked active outside Now.
+        building = [w for sec in ("next", "later") for w in rep[sec] if w.get("status") == "active"]
+        rep["in_flight_outside_now"] = [w["name"] for w in building]
+        in_flight = len(secs["now"]) + len(building)
+        if in_flight > b["cap"]:
+            extra = f" ({len(building)} active outside Now: {'; '.join(rep['in_flight_outside_now'][:3])})" if building else ""
+            rep["attention"].append({"kind": "cap", "text": f"Now holds {in_flight} waves in flight, cap {b['cap']}{extra}"})
+        elif building:
+            rep["attention"].append({"kind": "cap", "text": f"Active outside Now, move to Now: {'; '.join(rep['in_flight_outside_now'][:3])}"})
         on_roadmap = {e["plan"] for s in SECTIONS for e in secs[s] if e["plan"]}
         for fn, p in ps.items():
             if p["status"] in LIVE and fn not in on_roadmap:
