@@ -115,10 +115,12 @@ text** (the link's URL not counted). Detail lives behind the link (PR, plan, scr
 
 ```markdown
 # <project> · waiting on <Owner>
-- 2026-11-20 19:47 · <Effort or thing>: <question>? <option> / <option> → <recommendation>. Blocks: <what>. [<link name>](<url>) (<session>)
+- 2026-11-20 19:47 · Q3 · <Effort or thing>: <question>? <option> / <option> → <recommendation>. Blocks: <what>. [<link name>](<url>) (<session>)
 ```
 
 - The date is when it was asked; `<session>` is the asking session's name from `claude agents`.
+- `Q3` is the question's reference: numbered through the asking session (Q1, Q2, …), never reused; a question
+  asked again keeps its reference, in the chat and in this line, so the owner can answer by it.
 - Kinds that belong here: a decision, a merge, a deploy go, a command for the owner to run, something to send.
   Only what a session actually put to the owner; a green PR nobody asked about is not an inbox item.
 
@@ -126,7 +128,7 @@ text** (the link's URL not counted). Detail lives behind the link (PR, plan, scr
 
 1. Write the line to `waiting.md` (append; the file is per project and shared by sessions).
 2. Ask in the chat as one complete block, never a digest line or a table row:
-   `**Decide: <one sentence in domain words>**` · Today / Affects · (a) and (b): what each does, to what, its cost,
+   `**Q3 · Decide: <one sentence in domain words>**` · Today / Affects · (a) and (b): what each does, to what, its cost,
    which you recommend and why · Undo: <how, or that it can't be> · If you don't answer: <the default, from when> ·
    Why you. At most three per message; never "all recommendations is a fine answer". The inbox line is only the
    index: when you ask again, send the whole block again.
