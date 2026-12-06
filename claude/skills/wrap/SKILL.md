@@ -14,7 +14,7 @@ The next session starts with `claude` and `/status`, which shows `next.md` as **
 doc edits. If work is uncommitted, say so in the handoff and the reply; committing is the owner's call or the
 session's own work, not /wrap's.
 
-Helper: `~/.claude/skills/wrap/wrap.sh` (`prep`, `next`, `handoff`). Three Bash calls at most.
+Helper: `~/.claude/skills/wrap/wrap.sh` (`prep`, `next`, `handoff`). Four Bash calls at most.
 
 ## 1. Look (one call)
 
@@ -46,6 +46,18 @@ should pick up. One line each, owner-readable, no jargon he did not use:
 - …
 EOF
 ```
+
+## 2b. Slips and corrections → the learning log (trial to 2 Jan 2027)
+
+The safety net for rows the session forgot (see the `learn` skill). One call lists the owner's typed messages:
+
+```bash
+~/.claude/skills/learn/learn.py owner-msgs; ~/.claude/skills/learn/learn.py list --since $(date +%F)
+```
+
+Each message that corrects you, re-explains a preference or catches a skipped step, plus every slip, wrong claim
+or friction you noticed yourself, gets a row (`learn.py add …`) unless today's list already holds it. None: say
+`no slips logged` in the reply. Don't argue a correction away; when unsure, log it.
 
 ## 3. Questions for the owner → the inbox
 
@@ -92,7 +104,7 @@ EOF
 ## 5. Reply
 
 ```markdown
-Wrapped: <n> left for later (<n> new, <n> dropped as done); <handoff written | no handoff: nothing half-finished>; <n> asked in your inbox (each asked in full below).
+Wrapped: <n> left for later (<n> new, <n> dropped as done); <n> slips logged; <handoff written | no handoff: nothing half-finished>; <n> asked in your inbox (each asked in full below).
 <one line per thing he should know before closing: uncommitted work, something still running>
 Next time: start fresh with `claude`, then `/status` (not `claude --resume`).
 ```
