@@ -93,19 +93,27 @@ fi
 
 . "$HOME/.cargo/env"
 
-# Azure CLI profile per project tree. Medi-Invest and RAWC each keep their own logins and default
+# Azure CLI profile (and AWS profile) per project tree. Medi-Invest and RAWC each keep their own logins and default
 # subscription, so `az login` for one never changes the other. Anywhere else az uses ~/.azure.
 # Claude Code sessions get the same through "env" in each project's .claude/settings.local.json.
 _az_profile_for_dir() {
   case "$PWD/" in
     "$HOME"/projects/medi-invest/* | "$HOME"/projects/comfi/*)
-      export AZURE_CONFIG_DIR="$HOME/.azure-medi-invest" ;;
+      export AZURE_CONFIG_DIR="$HOME/.azure-medi-invest"
+      export AWS_PROFILE=medi-invest ;;
+    "$HOME"/projects/rawc/stocktimal/* | "$HOME"/projects/rawc/stocktimal-*/*)
+      export AZURE_CONFIG_DIR="$HOME/.azure-rawc"
+      export AWS_PROFILE=stocktimal ;;
     "$HOME"/projects/rawc/* | "$HOME"/projects/project-starter/*)
-      export AZURE_CONFIG_DIR="$HOME/.azure-rawc" ;;
+      export AZURE_CONFIG_DIR="$HOME/.azure-rawc"
+      export AWS_PROFILE=rawc ;;
     *)
       # Only undo what this function set; a value set by hand elsewhere is left alone.
       case "${AZURE_CONFIG_DIR:-}" in
         "$HOME/.azure-medi-invest" | "$HOME/.azure-rawc") unset AZURE_CONFIG_DIR ;;
+      esac
+      case "${AWS_PROFILE:-}" in
+        medi-invest | stocktimal | rawc) unset AWS_PROFILE ;;
       esac ;;
   esac
 }

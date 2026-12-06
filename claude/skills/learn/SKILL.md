@@ -11,6 +11,15 @@ reads it next to the transcript rating and turns patterns into a methodology cha
 SendFeedback (Claude Code product issues). Trial 7 Dec 2026 to the 2 Jan 2027 review; plan:
 `~/projects/meta/overview/plans/2026-12-07-learning-log.md`.
 
+**What counts as a row** (owner, 7 Dec 2026, tentative; refined if the log fills with noise):
+- **every correction by the owner**, however small: they are the trial's yardstick, so never filter them;
+- **your own catch** only when it reached the owner, cost rework, or touched data or security; a typo you fixed
+  before anyone saw it is not a row.
+
+**Rows are events, not lessons.** Write what happened in this case; put your guess at the general fix in
+`--prevent`. Generalizing is the monthly review's job, where counts across projects tell a pattern from a
+one-off.
+
 **Write the row when you notice it, not later.** One Bash call, then carry on with the work:
 
 ```bash
