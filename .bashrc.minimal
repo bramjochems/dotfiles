@@ -1,0 +1,9 @@
+# ~/.bashrc for servers (Proxmox hosts, VMs without the workstation tools).
+# Installed by `install.sh --minimal`; the workstation version is .bashrc.
+
+case $- in
+*i*) ;;
+*) return ;;
+esac
+
+[ -f "$HOME/.config/shell/common.bash" ] && . "$HOME/.config/shell/common.bash"

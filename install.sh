@@ -16,11 +16,28 @@ link() {
   fi
 }
 
+# --minimal: only the shared shell layer (servers: Proxmox hosts, VMs). Replaces an existing
+# plain ~/.bashrc, keeping it as ~/.bashrc.pre-dotfiles. Installs no packages.
+if [[ "${1:-}" == "--minimal" ]]; then
+  mkdir -p "$HOME/.config"
+  if [[ -e "$HOME/.bashrc" && ! -L "$HOME/.bashrc" ]]; then
+    mv "$HOME/.bashrc" "$HOME/.bashrc.pre-dotfiles"
+    echo "📦 Kept the old ~/.bashrc as ~/.bashrc.pre-dotfiles"
+  fi
+  link ".bashrc.minimal" "$HOME/.bashrc"
+  link "shell" "$HOME/.config/shell"
+  link ".config/dircolors" "$HOME/.config/dircolors"
+  link ".editorconfig" "$HOME/.editorconfig"
+  exit 0
+fi
+
 echo "🔗 Linking dotfiles..."
 
 # Bash and shell files
 link ".bashrc" "$HOME/.bashrc"
 link ".bash_aliases" "$HOME/.bash_aliases"
+mkdir -p "$HOME/.config"
+link "shell" "$HOME/.config/shell"
 link ".bash_profile" "$HOME/.bash_profile"
 link ".tmux.conf" "$HOME/.tmux.conf"
 link ".editorconfig" "$HOME/.editorconfig"
