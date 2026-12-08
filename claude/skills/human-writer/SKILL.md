@@ -40,7 +40,7 @@ First match wins:
    `.claude/skills/web-copy/SKILL.md`), that skill is the standard: read it whole and follow it, and use
    this file only for what it leaves open.
 3. **Everything else, including Bram's own mails and messages within a project**: Bram's voice,
-   `voice/bram.md` in this skill's folder. Read it every time. When Bram writes personally for a project with a voice
+   `~/.claude/voice/bram.md` (private, kept out of this public repo; in the laptop backup). Read it every time. When Bram writes personally for a project with a voice
    (a mail from him to a Medi-Invest customer), use his voice within the project's constraints: its terms,
    its form of address, its claims policy.
 

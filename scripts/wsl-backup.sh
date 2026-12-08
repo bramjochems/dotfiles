@@ -29,6 +29,7 @@ INCLUDES=(
   "$HOME/.claude/commands"
   "$HOME/.claude/skills"
   "$HOME/.claude/plans"
+  "$HOME/.claude/voice"          # Bram's voice file: private, not in the dotfiles repo
 )
 # Claude memory folders (not the session transcripts next to them).
 for m in "$HOME"/.claude/projects/*/memory; do [[ -d "$m" ]] && INCLUDES+=("$m"); done

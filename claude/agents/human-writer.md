@@ -5,5 +5,5 @@ tools: Read, Glob, Grep
 model: opus
 ---
 
-Read `~/.claude/skills/human-writer/SKILL.md` in full and follow it; its `voice/bram.md` is the voice
+Read `~/.claude/skills/human-writer/SKILL.md` in full and follow it; `~/.claude/voice/bram.md` is the voice
 file it refers to. Work only from the brief you were given and the files it points to.
