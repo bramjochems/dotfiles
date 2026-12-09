@@ -16,6 +16,29 @@ link() {
   fi
 }
 
+claude_settings_hook() {
+  # Claude Code user settings: ~/.claude/settings.json is not kept in dotfiles (Claude Code writes to it),
+  # so only make sure the SessionStart hook entry is there. Idempotent; other keys are left alone.
+  claude_settings="$HOME/.claude/settings.json"
+  status_hook='~/.claude/hooks/status-context.sh'
+  if command -v jq >/dev/null; then
+    [[ -s "$claude_settings" ]] || echo '{}' > "$claude_settings"
+    if jq -e --arg c "$status_hook" \
+        '[.hooks.SessionStart[]?.hooks[]?.command] | index($c)' "$claude_settings" >/dev/null; then
+      echo "✅ Claude SessionStart hook already in $claude_settings"
+    else
+      tmp_settings="$(mktemp)"
+      jq --arg c "$status_hook" \
+        '.hooks.SessionStart += [{"matcher": "startup|clear", "hooks": [{"type": "command", "command": $c, "timeout": 5}]}]' \
+        "$claude_settings" > "$tmp_settings" && cat "$tmp_settings" > "$claude_settings"
+      rm -f "$tmp_settings"
+      echo "✅ Added Claude SessionStart hook to $claude_settings"
+    fi
+  else
+    echo "⚠️  jq not found: Claude SessionStart hook not added to $claude_settings"
+  fi
+}
+
 # --minimal: only the shared shell layer (servers: Proxmox hosts, VMs). Replaces an existing
 # plain ~/.bashrc, keeping it as ~/.bashrc.pre-dotfiles. Installs no packages.
 if [[ "${1:-}" == "--minimal" ]]; then
@@ -31,7 +54,20 @@ if [[ "${1:-}" == "--minimal" ]]; then
   exit 0
 fi
 
+# --links: the full set of links (shell, tmux, git, nvim, Claude skills and hooks) without running the
+# install scripts: for Debian dev boxes whose packages come from ~/homelab/ansible (tasks/dev-shell.yml).
+# Like --minimal, keeps an existing plain ~/.bashrc as ~/.bashrc.pre-dotfiles.
+LINKS_ONLY=false
+if [[ "${1:-}" == "--links" ]]; then
+  LINKS_ONLY=true
+  if [[ -e "$HOME/.bashrc" && ! -L "$HOME/.bashrc" ]]; then
+    mv "$HOME/.bashrc" "$HOME/.bashrc.pre-dotfiles"
+    echo "📦 Kept the old ~/.bashrc as ~/.bashrc.pre-dotfiles"
+  fi
+fi
+
 echo "🔗 Linking dotfiles..."
+mkdir -p "$HOME/.local/bin"
 
 # Bash and shell files
 link ".bashrc" "$HOME/.bashrc"
@@ -76,6 +112,13 @@ link ".config/systemd/user/wsl-backup.timer" "$HOME/.config/systemd/user/wsl-bac
 # Enabling the timer is a manual step: it needs the restic password file
 # (~/.config/restic-wsl/password, kept outside this repo) and an initialized
 # repo first. Then: systemctl --user enable --now wsl-backup.timer
+
+if $LINKS_ONLY; then
+  claude_settings_hook
+  echo
+  echo "✅ Links done (no install scripts: --links)."
+  exit 0
+fi
 
 echo
 echo "🚀 Running install scripts..."
@@ -141,26 +184,7 @@ else
   echo "⚠️  Claude Code install script not found or not executable"
 fi
 
-# Claude Code user settings: ~/.claude/settings.json is not kept in dotfiles (Claude Code writes to it),
-# so only make sure the SessionStart hook entry is there. Idempotent; other keys are left alone.
-claude_settings="$HOME/.claude/settings.json"
-status_hook='~/.claude/hooks/status-context.sh'
-if command -v jq >/dev/null; then
-  [[ -s "$claude_settings" ]] || echo '{}' > "$claude_settings"
-  if jq -e --arg c "$status_hook" \
-      '[.hooks.SessionStart[]?.hooks[]?.command] | index($c)' "$claude_settings" >/dev/null; then
-    echo "✅ Claude SessionStart hook already in $claude_settings"
-  else
-    tmp_settings="$(mktemp)"
-    jq --arg c "$status_hook" \
-      '.hooks.SessionStart += [{"matcher": "startup|clear", "hooks": [{"type": "command", "command": $c, "timeout": 5}]}]' \
-      "$claude_settings" > "$tmp_settings" && cat "$tmp_settings" > "$claude_settings"
-    rm -f "$tmp_settings"
-    echo "✅ Added Claude SessionStart hook to $claude_settings"
-  fi
-else
-  echo "⚠️  jq not found: Claude SessionStart hook not added to $claude_settings"
-fi
+claude_settings_hook
 
 # Codex CLI install
 if [[ -x "$DOTFILES_DIR/install/codex-cli.sh" ]]; then
