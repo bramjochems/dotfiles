@@ -52,10 +52,14 @@ fi
 
 . "$HOME/.cargo/env"
 
-# Azure CLI profile (and AWS profile) per project tree. Medi-Invest and RAWC each keep their own logins and default
-# subscription, so `az login` for one never changes the other. Anywhere else az uses ~/.azure.
-# Claude Code sessions get the same through "env" in each project's .claude/settings.local.json.
-_az_profile_for_dir() {
+# Profiles per project tree.
+# Azure CLI (and AWS): Medi-Invest and RAWC each keep their own logins and default subscription, so
+# `az login` for one never changes the other. Anywhere else az uses ~/.azure. Claude Code sessions get
+# the same through "env" in each project's .claude/settings.local.json.
+# Claude Code account: projects/rawc uses the RAWC claude.ai account (~/.claude-rawc, made by
+# claude-profile; it shares CLAUDE.md, skills and memory with ~/.claude). This one must come from the
+# shell: CLAUDE_CONFIG_DIR cannot be set in a project's settings.
+_profiles_for_dir() {
   local s=$? # runs before the prompt: hand the last command's exit code on to starship
   case "$PWD/" in
     "$HOME"/projects/medi-invest/* | "$HOME"/projects/comfi/*)
@@ -76,9 +80,13 @@ _az_profile_for_dir() {
         medi-invest | stocktimal | rawc) unset AWS_PROFILE ;;
       esac ;;
   esac
+  case "$PWD/" in
+    "$HOME"/projects/rawc/*) export CLAUDE_CONFIG_DIR="$HOME/.claude-rawc" ;;
+    *) [ "${CLAUDE_CONFIG_DIR:-}" = "$HOME/.claude-rawc" ] && unset CLAUDE_CONFIG_DIR ;;
+  esac
   return $s
 }
-PROMPT_COMMAND="_az_profile_for_dir${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+PROMPT_COMMAND="_profiles_for_dir${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 
 # Reminders to use fzf keys, the project picker and the notes popup until they are a habit
 # (habits.bash). Placed after the tmux attach above, so they show inside tmux.
