@@ -56,6 +56,7 @@ fi
 # subscription, so `az login` for one never changes the other. Anywhere else az uses ~/.azure.
 # Claude Code sessions get the same through "env" in each project's .claude/settings.local.json.
 _az_profile_for_dir() {
+  local s=$? # runs before the prompt: hand the last command's exit code on to starship
   case "$PWD/" in
     "$HOME"/projects/medi-invest/* | "$HOME"/projects/comfi/*)
       export AZURE_CONFIG_DIR="$HOME/.azure-medi-invest"
@@ -75,5 +76,10 @@ _az_profile_for_dir() {
         medi-invest | stocktimal | rawc) unset AWS_PROFILE ;;
       esac ;;
   esac
+  return $s
 }
 PROMPT_COMMAND="_az_profile_for_dir${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
+
+# Reminders to use fzf keys, the project picker and the notes popup until they are a habit
+# (habits.bash). Placed after the tmux attach above, so they show inside tmux.
+[ -f "$HOME/.config/shell/habits.bash" ] && . "$HOME/.config/shell/habits.bash"

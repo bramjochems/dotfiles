@@ -22,14 +22,29 @@ fi
 
 # History settings
 export HISTCONTROL=ignoreboth:erasedups
-HISTSIZE=1000
-HISTFILESIZE=2000
+HISTSIZE=5000
+HISTFILESIZE=10000 # lines; with timestamps each command takes two, so ~5000 commands
 HISTTIMEFORMAT='%F %T '
 shopt -s histappend
+# Save each command as soon as it runs, so tmux panes add to the file instead of the last one to
+# close overwriting the rest. Keeps $? intact for the prompt.
+_hist_save() {
+  local s=$?
+  history -a
+  return $s
+}
+PROMPT_COMMAND="_hist_save${PROMPT_COMMAND:+;$PROMPT_COMMAND}"
 shopt -s checkwinsize
 
 # Enable lesspipe for better file preview
 command -v lesspipe &>/dev/null && eval "$(SHELL=/bin/sh lesspipe)"
+
+# fzf keys, where fzf is installed: Ctrl-R fuzzy history, Ctrl-T fuzzy file path.
+# fzf's Alt-C (fuzzy cd) is turned back into bash's own capitalize-word: not wanted for now.
+if [ -f /usr/share/doc/fzf/examples/key-bindings.bash ]; then
+  . /usr/share/doc/fzf/examples/key-bindings.bash
+  bind -m emacs-standard '"\ec": capitalize-word'
+fi
 
 # Aliases for every machine
 . "$HOME/.config/shell/aliases.bash"

@@ -37,7 +37,8 @@ indent_size = 2
 # Markdown
 ###############
 [*.md]
-trim_trailing_whitespace = false  # Preserve spacing for lists/code
+# Keep trailing spaces: two at a line end are a line break in Markdown
+trim_trailing_whitespace = false
 indent_size = 2
 
 ###############
