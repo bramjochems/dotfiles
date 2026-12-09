@@ -50,7 +50,7 @@ if command -v tmux &>/dev/null && [ -z "$TMUX" ]; then
   tmux attach -t default || tmux new -s default
 fi
 
-. "$HOME/.cargo/env"
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"   # only where install/rust.sh ran
 
 # Profiles per project tree.
 # Azure CLI (and AWS): Medi-Invest and RAWC each keep their own logins and default subscription, so
