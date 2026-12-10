@@ -474,7 +474,7 @@ def render_now(secs, args):
     away_prs = merged_prs(sub(sb, "merged on "))
     if away_prs:
         names = "; ".join(p.name(40) for p in away_prs[-4:])
-        more = f"; +{len(away_prs) - 4} more (Done today)" if len(away_prs) > 4 else ""
+        more = (f"; +{len(away_prs) - 4} more" + (" (Done today)" if away_prs[0].at and away_prs[0].at >= NOW.replace(hour=0, minute=0, second=0, microsecond=0) else "")) if len(away_prs) > 4 else ""
         nf = " (origin not fetched)" if "fetch failed" in merged_hdr else ""
         since.append(f"- Merged{nf}: {names}{more}")
     if in_git and not has_repo:

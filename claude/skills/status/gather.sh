@@ -292,6 +292,11 @@ if [ -z "$since" ]; then
   since=$gap_start
   if [ -n "$seen" ] && { [ -z "$gap_end" ] || [ "$(epoch "$seen")" -gt "$(epoch "$gap_end")" ]; }; then since=$seen; fi
 fi
+# He was here when he typed in another session here: a stale seen (no /status for weeks) must not
+# reach back past that.
+other_last=$(others | head -5 | cut -f1 | while read -r f; do owner_msgs "$f" | head -1; done | sort -r | head -1)
+if [ -n "$other_last" ] && { [ -z "$since" ] || [ "$(epoch "$other_last")" -gt "$(epoch "$since")" ]; } \
+   && [ -z "${STATUS_SINCE:-}" ]; then since=$other_last; fi
 [ -z "$since" ] && since=$midnight
 since=$(date -d "$since" -Iseconds); since_utc=$(date -u -d "$since" +%FT%TZ)
 
@@ -354,11 +359,12 @@ runs_q() { [ "$runs_ok" = 1 ] && printf '%s' "$runs" | jq -r "$1" 2>/dev/null; }
 # "Title (#n)", a merge commit "Merge pull request #n" with the title in its body.
 mref=$default_branch; git rev-parse -q --verify "refs/remotes/origin/$default_branch" >/dev/null 2>&1 && mref=origin/$default_branch
 merged_since() {
-  git log "$mref" --first-parent --since="$1" --reverse --format='%x1e%cd%x1f%s%x1f%b' --date=format:'%a %d %b %H:%M' 2>/dev/null |
-    awk 'BEGIN { RS = "\x1e"; FS = "\x1f" } NF >= 2 {
-      t = $1; s = $2; b = $3; sub(/^\n+/, "", b); split(b, bl, "\n")
+  # A title ending "(#n)" is a merged PR only when GitHub made the commit: a direct push naming an issue is not.
+  git log "$mref" --first-parent --since="$1" --reverse --format='%x1e%cd%x1f%ce%x1f%s%x1f%b' --date=format:'%a %d %b %H:%M' 2>/dev/null |
+    awk 'BEGIN { RS = "\x1e"; FS = "\x1f" } NF >= 3 {
+      t = $1; ce = $2; s = $3; b = $4; sub(/^\n+/, "", b); split(b, bl, "\n")
       if (match(s, /^Merge pull request #[0-9]+/)) { n = substr(s, 21, RLENGTH - 20); print "  " bl[1] " (#" n ") · " t }
-      else if (match(s, /\(#[0-9]+\)$/)) print "  " s " · " t
+      else if (ce == "noreply@github.com" && match(s, /\(#[0-9]+\)$/)) print "  " s " · " t
       else print "  direct commit: " s " · " t }'
 }
 
