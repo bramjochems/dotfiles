@@ -39,6 +39,8 @@ should pick up. One line each, owner-readable, no jargon he did not use:
   never drop an item that still needs doing unasked (owner, 2026-11-25).
 - **Not here:** questions that wait on the owner (step 3), and what a plan, issue or STATUS already tracks unless
   the line adds the pointer the next session needs.
+- **Point to the durable place** (PR, issue, plan §), never to `handoff.md`: the handoff is replaced at the next
+  wrap, the list is not, and two files that point at each other drift apart.
 - Nothing left for later: still run it with the merged list (it drops done items).
 
 ```bash
@@ -71,8 +73,11 @@ instead, and the reply says so.
 
 Write it when the next agent would otherwise have to reconstruct state: uncommitted or unpushed work, a branch or
 PR mid-way, a plan step started, an agent or deploy still running, a decision half-made, or the owner said he will
-continue later. Not for finished work: then step 2 is enough (and the old handoff stays, as handoff.md; /status
-stops pointing to it once a newer session ran).
+continue later. Not for finished work: then step 2 is enough, and an old handoff whose thread this session
+finished or dropped is retired (`mv handoff.md handoff.prev.md`), so no stale resume point is left lying around.
+
+**One list, one resume point.** `next.md` holds every follow-up; the handoff holds only the half-finished thread's
+state and steps and does not repeat a `next.md` line (its Next steps may say "then: .status/next.md").
 
 Content, for an agent that has read nothing of this session (tailor it to the argument, if one was given):
 
