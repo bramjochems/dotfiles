@@ -11,7 +11,11 @@ A branch is deleted only if ALL of these hold:
      <main checkout>/.status/keep-branches, or the built-in globs below.
   2. Either (a) its tip is an ancestor of origin/<default>, or (b) gh shows a
      MERGED PR into <default> with that head branch whose headRefOid equals the
-     local tip exactly. Any OPEN PR for the branch keeps it; so does a latest
+     local tip exactly, or (c) its content is already in origin/<default>:
+     `git merge-tree --write-tree origin/<default> <tip>` yields the tree of
+     origin/<default> itself, so merging the branch would change nothing (a
+     squash-merged branch with no PR found for it, or a review branch whose
+     commits landed elsewhere). Any OPEN PR for the branch keeps it; so does a latest
      PR that was closed without merging. If gh cannot answer, keep.
   3. If it is checked out in a linked worktree: the worktree has no modified,
      staged or untracked files, is not locked (unless the lock's pid is dead),
@@ -24,8 +28,8 @@ A branch is deleted only if ALL of these hold:
      match holds (a merged PR whose head is the local tip): a session's own
      just-merged branch may go, a fresh branch or placeholder may not.
 
-Case (a) deletes with `git branch -d`; case (b) with `git branch -D` right
-after re-checking that the tip still equals the PR head. Never touches the
+Case (a) deletes with `git branch -d`; cases (b) and (c) with `git branch -D`
+right after re-checking that the tip still equals the one that was checked. Never touches the
 main checkout's working tree, never deletes remote branches, never rm -rf.
 Only state change in a dry run: `git fetch --prune origin` (remote-tracking
 refs only).
@@ -380,6 +384,8 @@ class Repo:
                 how, reason = "a", f"tip is an ancestor of origin/{self.default}"
             elif match:
                 how, reason = "b", f"merged PR #{match['number']}, local tip = PR head"
+            elif self.content_in_default(sha):
+                how, reason = "c", f"content already in origin/{self.default} (merging it changes nothing)"
             else:
                 if merged:
                     why = f"merged PR #{merged[0]['number']} but local tip differs from its head (local commits after/besides the PR)"
@@ -394,7 +400,16 @@ class Repo:
                 if block:
                     self.keep(name, wt, *block)
                     continue
-            self.items.append(("delete", name, wt, how, reason, match["headRefOid"] if match and how == "b" else None))
+            self.items.append(("delete", name, wt, how, reason, sha if how in ("b", "c") else None))
+
+    def content_in_default(self, sha):
+        """True if merging sha into the default branch would leave its tree unchanged.
+        A conflict (exit 1) or an error means no."""
+        m = git(self.main, "merge-tree", "--write-tree", self.target, sha)
+        if m.returncode != 0:
+            return False
+        merged_tree = m.stdout.split("\n", 1)[0].strip()
+        return merged_tree == git(self.main, "rev-parse", f"{self.target}^{{tree}}").stdout.strip()
 
     def keep(self, name, wt, key, text):
         self.items.append(("keep", name, wt, key, text, None))
@@ -402,17 +417,17 @@ class Repo:
     # -- actions
     def execute(self):
         results = []
-        for i, (action, name, wt, how, reason, pr_head) in enumerate(self.items):
+        for i, (action, name, wt, how, reason, expected_tip) in enumerate(self.items):
             if action != "delete":
                 continue
-            err = self.delete_one(name, wt, how, pr_head)
+            err = self.delete_one(name, wt, how, expected_tip)
             if err:
                 self.items[i] = ("keep", name, wt, "delete-refused", err, None)
         return results
 
-    def delete_one(self, name, wt, how, pr_head):
+    def delete_one(self, name, wt, how, expected_tip):
         cur = git(self.main, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}").stdout.strip()
-        if how == "b" and cur != pr_head:
+        if how in ("b", "c") and cur != expected_tip:
             return f"tip changed to {cur[:10]} since the check; kept"
         if how == "a" and git(self.main, "merge-base", "--is-ancestor", cur, self.target).returncode != 0:
             return "tip changed and is no longer an ancestor; kept"
@@ -427,15 +442,15 @@ class Repo:
             r = git(self.main, "worktree", "remove", wt["path"])
             if r.returncode != 0:
                 return f"git worktree remove refused (would need force): {r.stderr.strip()[:160]}"
-        if how == "b":
+        if how in ("b", "c"):
             cur = git(self.main, "rev-parse", "--verify", "--quiet", f"refs/heads/{name}").stdout.strip()
-            if cur != pr_head:
+            if cur != expected_tip:
                 return f"tip changed to {cur[:10]} before -D; kept" + (" (worktree already removed)" if wt else "")
             r = git(self.main, "branch", "-D", name)
         else:
             r = git(self.main, "branch", "-d", name)
         if r.returncode != 0:
-            return f"git branch {'-D' if how == 'b' else '-d'} refused: {r.stderr.strip()[:160]}" + \
+            return f"git branch {'-d' if how == 'a' else '-D'} refused: {r.stderr.strip()[:160]}" + \
                 (" (worktree already removed)" if wt else "")
         return None
 

@@ -46,6 +46,10 @@ git checkout -q main
 # squash both into main on origin
 git checkout -q -b tmp main; git merge -q --squash feat-sq >/dev/null; git commit -qm "squash #1"
 git push -q origin tmp:main; git checkout -q main; git branch -q -D tmp
+# 2c. same content as the squash on origin/main but no PR found -> delete (-D, content in default)
+git checkout -q -b sq-nopr main; echo s > s; git add s; git commit -qm "s, own commit"; git checkout -q main
+# 2d. same, but a keep rule -> keep
+git branch sq-nopr-kept sq-nopr; git config branch.sq-nopr-kept.keep true
 # 4. ancestor branch with OPEN PR -> keep
 git branch open-pr-branch main; pr open-pr-branch 3 OPEN "$(git rev-parse main)"
 # 5. closed-unmerged PR (not ancestor) -> keep
@@ -100,6 +104,9 @@ check "archive/* kept"                      "has archive/old"
 check "branch.keep kept"                    "has parked"
 check ".status/keep-branches glob kept"     "has globbed"
 check "unmerged local-only kept"            "has local-only"
+check "content already in default deleted"  "! has sq-nopr && echo \"\$OUT3\" | grep -A1 -E 'deleted +sq-nopr$' | grep -q '(-D) content already in origin/main'"
+check "content in default + keep rule kept" "has sq-nopr-kept"
+check "live session: recent content-in-default branch kept" "echo \"\$OUT2\" | grep -A1 -E 'keep +sq-nopr$' | grep -q recent-live-session"
 check "untracked worktree kept"             "has wt-untracked && [ -f $T/wt-untracked/new.txt ]"
 check "clean worktree (ignored files) removed" "! has wt-clean && [ ! -e $T/wt-clean ]"
 check "modified worktree kept"              "has wt-modified && grep -q m $T/wt-modified/a"
