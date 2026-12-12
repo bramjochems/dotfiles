@@ -6,6 +6,8 @@
 # The archive keeps everything else, including .git (history), uncommitted
 # work, gitignored data and .env files. "Gitignored" is NOT treated as
 # "rebuildable": experiment results and secrets are often gitignored too.
+# Exception: a folder holding a .no-backup file (customer data kept on this
+# machine only) is left out; the dry run lists it with the other excludes.
 #
 # Target defaults: ARCHIVE_HOST=chuwi-nas, ARCHIVE_ROOT=/export/bram/archive
 # (backed up weekly by restic; see homelab backup.md).
@@ -85,6 +87,8 @@ mapfile -t RAW < <(
     for n in "${EXCLUDE_NAMES[@]}"; do name_expr+=(-name "$n" -o); done
     unset 'name_expr[${#name_expr[@]}-1]'
     find "$DIR" -type d \( "${name_expr[@]}" \) -prune -print 2>/dev/null
+    # Customer data that must never leave this machine (see wsl-backup): left out, not archived.
+    find "$DIR" -name .no-backup -type f -printf '%h\n' 2>/dev/null
     find "$DIR" -name pyvenv.cfg -type f -not -path '*/node_modules/*' -printf '%h\n' 2>/dev/null
     find "$DIR" -name Cargo.toml -type f -not -path '*/node_modules/*' -printf '%h/target\n' 2>/dev/null \
       | while read -r t; do [[ -d "$t" ]] && echo "$t"; done

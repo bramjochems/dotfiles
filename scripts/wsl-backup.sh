@@ -38,6 +38,8 @@ for m in "$HOME"/.claude/projects/*/memory; do [[ -d "$m" ]] && INCLUDES+=("$m")
 # Native Google Docs/Sheets are only link files here (accepted).
 for d in /mnt/c/Users/*/"My Drive"; do [[ -d "$d" ]] && INCLUDES+=("$d"); done
 
+# A folder holding a .no-backup file is never backed up: customer data that must stay on
+# this machine only (a DPA promise), refetchable from its source. archive-project honours it too.
 # Rebuildable content, same idea as archive-project. Venvs are detected by
 # their pyvenv.cfg, plus anything named .venv (Docker-made ones can lack the
 # pyvenv.cfg).
@@ -125,7 +127,7 @@ cmd_run() {
   log "backup start (${#paths[@]} paths) -> $RESTIC_REPOSITORY"
   # Exit 3 = snapshot saved but some files were unreadable: warn, don't fail.
   local rc=0
-  restic backup --tag wsl --exclude-if-present pyvenv.cfg "${excl[@]}" "${paths[@]}" || rc=$?
+  restic backup --tag wsl --exclude-if-present pyvenv.cfg --exclude-if-present .no-backup "${excl[@]}" "${paths[@]}" || rc=$?
   if ((rc == 3)); then
     log "warning: snapshot saved, but some files could not be read"
   elif ((rc != 0)); then
