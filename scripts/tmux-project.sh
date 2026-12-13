@@ -4,8 +4,9 @@
 #   Ctrl-A f        in a popup (.tmux.conf)
 #   p [folder]      from the shell (shell/habits.bash); outside tmux it prints the folder to cd to
 #
-# Projects: ~/homelab, ~/dotfiles, ~/projects/<group> and ~/projects/<group>/<project>; a git repo
-# directly under ~/projects (project-starter) counts as a project, not a group.
+# Projects: ~/homelab, ~/dotfiles, ~/projects/<group> and ~/projects/<group>/<folder>, plus every git
+# repo below ~/projects at any depth (medi-invest/tools/<repo>). A repo's own subfolders are not
+# listed, so a repo directly under ~/projects (project-starter) counts as a project, not a group.
 # The ones picked most recently come first. A window belongs to a project when it was opened
 # here (@project), or when its active pane sits in the project folder.
 set -euo pipefail
@@ -17,15 +18,11 @@ touch "$recent"
 
 candidates() {
   printf '%s\n' homelab dotfiles
-  # A folder under ~/projects is a group (list it and its subfolders) unless it is a git repo
-  # itself (project-starter): then it is a project and its own subfolders are not listed.
-  local g
-  for g in "$HOME"/projects/*/; do
-    g=${g%/}
-    echo "${g#"$HOME"/}"
-    [ -e "$g/.git" ] && continue
-    find "$g" -mindepth 1 -maxdepth 1 -type d -not -name '.*' | sed "s|^$HOME/||" | sort
-  done
+  # Every group (~/projects/<group>) and its folders, plus every git repo below ~/projects at any
+  # depth. The search stops at a repo, so a repo's own subfolders (project-starter/backend) never show.
+  find "$HOME/projects" -mindepth 1 -maxdepth 6 \( -name '.*' -o -name node_modules \) -prune -o \
+    -type d \( -exec test -e '{}/.git' \; -print -prune -o -path "$HOME/projects/*/*/*" -o -print \) \
+    2>/dev/null | sed "s|^$HOME/||" | sort
 }
 
 if [ $# -gt 0 ]; then
