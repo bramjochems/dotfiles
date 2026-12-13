@@ -1,0 +1,6 @@
+# Global markdownlint settings for nvim (passed with --config in lua/plugins/markdown.lua).
+config:
+  MD013: false # line length: prose and notes run long
+  MD033: false # inline HTML
+  MD041: false # first line need not be a heading
+  MD024: false # repeated headings (e.g. per-day sections)
