@@ -15,8 +15,9 @@ declare -A HABIT_LABEL=(
   [ctrl-t]="Ctrl-T file path"
   [picker]="Ctrl-A f (or p) project"
   [notes]="Ctrl-A n notes"
+  [task]="Ctrl-A t task for cos"
 )
-HABIT_ORDER=(ctrl-r ctrl-t picker notes)
+HABIT_ORDER=(ctrl-r ctrl-t picker notes task)
 
 _habit_count() { if [ -f "$HABIT_DIR/$1" ]; then wc -l <"$HABIT_DIR/$1"; else echo 0; fi; }
 habit_used() { date +%F >>"$HABIT_DIR/$1"; }
@@ -82,7 +83,7 @@ _habit_daily() {
 _habit_in_project() {
   case "${PWD#"$HOME"/}" in
     homelab | dotfiles) return 0 ;;
-    projects/*/*/*) return 1 ;;
+    projects/*/*/*) [ -e .git ] && return 0 ;; # deeper: only a git repo (medi-invest/tools/dmarc)
     projects/*) return 0 ;;
   esac
   return 1
@@ -98,6 +99,9 @@ _habit_prompt() {
   case "$last" in
     cd | "cd "*)
       _habit_in_project && _habit_say picker "Ctrl-A f (or type p) jumps straight to a project's window"
+      ;;
+    *cos/inbox.md*)
+      _habit_say task "Ctrl-A t drops a one-line task in the cos inbox from any window"
       ;;
     history*)
       _habit_say ctrl-r "Ctrl-R searches your history as you type"

@@ -18,3 +18,4 @@ line="${line#"${line%%[![:space:]]*}"}"
 last=$(tail -n1 "$inbox")
 [ -z "$last" ] || [[ $last == "- "* ]] || printf '\n' >>"$inbox"
 printf -- '- %s (%s)\n' "$line" "$(date '+%F %H:%M')" >>"$inbox"
+mkdir -p "$HOME/.local/state/habits" && date +%F >>"$HOME/.local/state/habits/task"
