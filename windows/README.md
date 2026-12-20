@@ -41,3 +41,9 @@ Healthchecks dashboard if `hc-ping-url.txt` (the ping URL, one line) exists next
 to the installed script; that file is machine-local and never committed. Keep another app out
 of the daily run with `winget pin add --id <id>`; to move one into the weekly
 group, add it to `$SessionKillers` and re-run the register script.
+
+## WezTerm
+
+`wezterm.lua` is the WezTerm config. WezTerm reads it from `%USERPROFILE%\.config\wezterm\wezterm.lua`,
+so `install.sh` (also with `--links`) copies it there. Change it here and run `install.sh --links`;
+a change made in the Windows copy is overwritten by the next run.

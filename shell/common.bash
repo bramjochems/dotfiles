@@ -62,3 +62,14 @@ fi
 
 # Starship prompt, where installed
 command -v starship &>/dev/null && eval "$(starship init bash)"
+
+# In tmux: ring the bell when a command that ran 10 seconds or longer finishes. tmux then marks the
+# window with "!" in the bar unless it is the one on screen (.tmux.conf). Uses starship's timing.
+_bell_when_done() {
+  local s=$?
+  ((${STARSHIP_DURATION:-0} >= 10000)) && printf '\a'
+  STARSHIP_DURATION=0
+  return $s
+}
+[ -n "${TMUX:-}" ] && command -v starship &>/dev/null &&
+  PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND;}_bell_when_done"

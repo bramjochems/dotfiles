@@ -34,8 +34,21 @@ claude_settings_hook() {
       rm -f "$tmp_settings"
       echo "✅ Added Claude SessionStart hook to $claude_settings"
     fi
+    # tmux-bell.sh on Stop and Notification: marks the tmux window when Claude waits for Bram.
+    bell_hook='~/.claude/hooks/tmux-bell.sh'
+    for event in Stop Notification; do
+      if ! jq -e --arg c "$bell_hook" --arg e "$event" \
+          '[.hooks[$e][]?.hooks[]?.command] | index($c)' "$claude_settings" >/dev/null; then
+        tmp_settings="$(mktemp)"
+        jq --arg c "$bell_hook" --arg e "$event" \
+          '.hooks[$e] += [{"hooks": [{"type": "command", "command": $c, "timeout": 5}]}]' \
+          "$claude_settings" > "$tmp_settings" && cat "$tmp_settings" > "$claude_settings"
+        rm -f "$tmp_settings"
+        echo "✅ Added Claude $event hook (tmux bell) to $claude_settings"
+      fi
+    done
   else
-    echo "⚠️  jq not found: Claude SessionStart hook not added to $claude_settings"
+    echo "⚠️  jq not found: Claude hooks not added to $claude_settings"
   fi
 }
 
@@ -111,6 +124,22 @@ link ".config/nvim" "$HOME/.config/nvim"
 mkdir -p "$HOME/.config/systemd/user"
 link ".config/systemd/user/wsl-backup.service" "$HOME/.config/systemd/user/wsl-backup.service"
 link ".config/systemd/user/wsl-backup.timer" "$HOME/.config/systemd/user/wsl-backup.timer"
+# WezTerm runs on Windows and reads its config from the Windows profile, before WSL is up, so a link
+# into WSL won't do: copy windows/wezterm.lua there. Edit the copy in this repo, then run
+# `install.sh --links` again (WezTerm reloads by itself). Skipped where there is no Windows (servers).
+if command -v cmd.exe >/dev/null 2>&1; then
+  win_home=$(wslpath "$(cd /mnt/c && cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')" 2>/dev/null || true)
+  if [[ -n "$win_home" && -d "$win_home" ]]; then
+    mkdir -p "$win_home/.config/wezterm"
+    if cmp -s "$DOTFILES_DIR/windows/wezterm.lua" "$win_home/.config/wezterm/wezterm.lua"; then
+      echo "✅ WezTerm config up to date"
+    else
+      cp "$DOTFILES_DIR/windows/wezterm.lua" "$win_home/.config/wezterm/wezterm.lua"
+      echo "✅ Copied windows/wezterm.lua → $win_home/.config/wezterm/wezterm.lua"
+    fi
+  fi
+fi
+
 # Enabling the timer is a manual step: it needs the restic password file
 # (~/.config/restic-wsl/password, kept outside this repo) and an initialized
 # repo first. Then: systemctl --user enable --now wsl-backup.timer
