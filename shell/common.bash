@@ -60,6 +60,11 @@ fi
 
 [ -d "$HOME/.local/bin" ] && export PATH="$HOME/.local/bin:$PATH"
 
+# Editor for git, Claude Code (Ctrl+G) and anything else that asks: nvim where installed, else vi.
+# Without this, tools pick their own; in WSL that can be VS Code, which first downloads its server.
+if command -v nvim &>/dev/null; then export EDITOR=nvim; else export EDITOR=vi; fi
+export VISUAL="$EDITOR"
+
 # Starship prompt, where installed
 command -v starship &>/dev/null && eval "$(starship init bash)"
 
