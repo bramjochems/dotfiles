@@ -72,6 +72,7 @@ echo "$stats" | sed 's/^/  /'
 
 r "test -e projects/$(q "$REL")" && { echo "ABORT: $HOST:projects/$REL already exists"; exit 1; }
 [[ -e "$MOVED_ROOT/$REL" ]] && { echo "ABORT: $MOVED_ROOT/$REL already exists"; exit 1; }
+echo "Not moved: anything outside the folder it uses (logins in ~ such as ~/.garminconnect, timers, cron)."
 ((GO)) || { echo; echo "Dry run. Move it with: move-project --go $REL"; exit 0; }
 ((${#busy[@]})) && { echo "ABORT: close what runs in the folder first"; exit 1; }
 
@@ -81,6 +82,13 @@ rsync -a --info=stats1 "${ex[@]}" "$DIR/" "$HOST:projects/$REL/"
 echo "Checking (checksums)..."
 diff=$(rsync -a -n -c --itemize-changes "${ex[@]}" "$DIR/" "$HOST:projects/$REL/")
 [[ -z "$diff" ]] || { echo "ABORT: copy differs, laptop copy left in place:"; echo "$diff" | head; exit 1; }
+# Claude Code's sessions and memory for this folder live outside it, keyed by its path (the same on the box).
+cc="$HOME/.claude/projects/$(printf '%s' "$DIR" | tr '/.' '--')"
+if [[ -d "$cc" ]]; then
+  echo "Copying Claude Code sessions and memory ($(du -sh "$cc" | cut -f1))..."
+  r "mkdir -p .claude/projects"
+  rsync -a --ignore-existing "$cc/" "$HOST:.claude/projects/$(basename "$cc")/"
+fi
 mkdir -p "$(dirname "$MOVED_ROOT/$REL")"
 mv "$DIR" "$MOVED_ROOT/$REL"
 echo "moved to $HOST:projects/$REL on $(date +%F)" > "$MOVED_ROOT/$REL/MOVED.txt"
