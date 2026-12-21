@@ -26,6 +26,7 @@ esac
 [ -n "$host" ] || exit 0
 
 echo "$host" >>"$recent"
+mkdir -p "$HOME/.local/state/habits" && date +%F >>"$HOME/.local/state/habits/ssh" # habit count (shell/habits.bash)
 tail -n 100 "$recent" >"$recent.tmp" && mv "$recent.tmp" "$recent"
 win=$(tmux new-window -P -F '#{window_id}' -n "$host" \
   "ssh $host || { printf '\\n[ssh to %s ended with an error; press a key] ' $host; read -rn1; }")

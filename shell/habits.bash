@@ -16,8 +16,9 @@ declare -A HABIT_LABEL=(
   [picker]="Ctrl-A f (or p) project"
   [notes]="Ctrl-A n notes"
   [task]="Ctrl-A t task for cos"
+  [ssh]="Ctrl-A h ssh in a window"
 )
-HABIT_ORDER=(ctrl-r ctrl-t picker notes task)
+HABIT_ORDER=(ctrl-r ctrl-t picker notes task ssh)
 
 _habit_count() { if [ -f "$HABIT_DIR/$1" ]; then wc -l <"$HABIT_DIR/$1"; else echo 0; fi; }
 habit_used() { date +%F >>"$HABIT_DIR/$1"; }
@@ -102,6 +103,9 @@ _habit_prompt() {
       ;;
     *cos/inbox.md*)
       _habit_say task "Ctrl-A t drops a one-line task in the cos inbox from any window"
+      ;;
+    ssh | "ssh "*)
+      _habit_say ssh "Ctrl-A h opens an ssh to any machine in a window of its own (pick from ~/.ssh/config)"
       ;;
     history*)
       _habit_say ctrl-r "Ctrl-R searches your history as you type"

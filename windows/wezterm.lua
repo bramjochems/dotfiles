@@ -17,7 +17,9 @@ config.window_padding = {
 config.window_decorations = "TITLE|RESIZE"
 config.use_fancy_tab_bar = true
 config.tab_bar_at_bottom = false
-config.hide_tab_bar_if_only_one_tab = false
+-- One tab is the normal case (flat tmux: projects and ssh are tmux windows, Ctrl-A f / Ctrl-A h), so
+-- no tab bar then. It comes back while a second tab is open (Ctrl+Shift+@ PowerShell, Ctrl+Shift+# menu).
+config.hide_tab_bar_if_only_one_tab = true
 config.enable_kitty_graphics = true
 -- ===== SHELL CONFIGURATION =====
 -- Default to WSL
