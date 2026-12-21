@@ -21,16 +21,12 @@
 	line-numbers = true
 [commit]
 	template = ~/.gitmessage
-[credential]
-	helper = /mnt/c/Program\\ Files/Git/ucrt64/bin/git-credential-manager.exe
-[credential "https://dev.azure.com"]
-	useHttpPath = true
+# HTTPS logins come from gh (`gh auth login` once per machine), so this works the same on the laptop and on
+# dev boxes. All remotes are on GitHub; Azure DevOps (Windows Git Credential Manager) was dropped 2026-12-21.
 [credential "https://github.com"]
-	helper =
-	helper = !/usr/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
-	helper =
-	helper = !/usr/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [diff]
 	tool = nvimdiff
 [difftool "nvimdiff"]
