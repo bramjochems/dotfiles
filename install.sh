@@ -99,7 +99,21 @@ link "./scripts/tmux-task.sh" "$HOME/.local/bin/tmux-task"
 link "./scripts/tmux-remote.sh" "$HOME/.local/bin/tmux-remote"
 link "./scripts/tmux-ssh.sh" "$HOME/.local/bin/tmux-ssh"
 link "./scripts/claude-profile.sh" "$HOME/.local/bin/claude-profile"
-link ".gitconfig" "$HOME/.gitconfig"
+# ~/.gitconfig is a small file of this machine's own that includes the shared one. Not a link: tools that
+# run `git config --global` (gh auth setup-git, git lfs install, editors) then write here, and never into
+# this public repo.
+gitconfig_stub() {
+  local dest="$HOME/.gitconfig" shared="$DOTFILES_DIR/.gitconfig"
+  if [[ -L "$dest" || ! -e "$dest" ]]; then
+    rm -f "$dest"
+    printf '%s\n' "# This machine's git settings. Shared ones: $shared (included first, so lines below win)." \
+      "[include]" "	path = $shared" > "$dest"
+    echo "✅ Wrote $dest (includes $shared)"
+  elif ! grep -qF "path = $shared" "$dest"; then
+    echo "⚠️  $dest exists and does not include $shared: add an [include] for it by hand"
+  fi
+}
+gitconfig_stub
 link ".gitignore_global" "$HOME/.gitignore_global"
 link ".gitmessage" "$HOME/.gitmessage"
 
