@@ -19,8 +19,12 @@ Helper: `~/.claude/skills/wrap/wrap.sh` (`prep`, `next`, `handoff`). Four Bash c
 ## 1. Look (one call)
 
 ```bash
-~/.claude/skills/wrap/wrap.sh prep; git status --short 2>/dev/null | head; git log --oneline @{u}.. 2>/dev/null | head
+~/.claude/skills/wrap/wrap.sh prep; git status --short 2>/dev/null | head; git log --oneline @{u}.. 2>/dev/null | head; git rev-parse --git-dir >/dev/null 2>&1 && git-tidy-merged 2>&1 | grep -E 'would delete|Summary'
 ```
+
+The last part is `git-tidy-merged`'s dry run (owner, 2026-12-14): merged branches and worktrees left behind. /wrap
+deletes nothing; when it would delete something, that is one `next.md` line ("merged branches to tidy: <names> →
+`git-tidy-merged --go`"), which the next session runs first.
 
 ## 2. Follow-ups → `next.md` (always)
 
@@ -37,8 +41,12 @@ should pick up. One line each, owner-readable, no jargon he did not use:
 - **Cap 10, never by dropping.** Over ten, `wrap.sh next` refuses and writes nothing. Bring the whole list to the
   owner as one question (what is done elsewhere, what a plan or issue already tracks, what merges, or a higher cap);
   never drop an item that still needs doing unasked (owner, 2026-11-25).
-- **Not here:** questions that wait on the owner (step 3), and what a plan, issue or STATUS already tracks unless
-  the line adds the pointer the next session needs.
+- **Only what a session can do without the owner.** Anything that needs him (a go, a grant, a command he runs, a
+  chore of his) is an inbox question (step 3), not a line here. Work that needs him only at a later step stays, with
+  "asks the owner for <x> when it gets there" (owner, 2026-12-21: two lists blurred when `next.md` held his chores).
+- **Not here:** what a plan, issue or STATUS already tracks unless the line adds the pointer the next session needs.
+- **Before writing a line, ask why it waits.** No reason (it needs nobody, and nothing blocks it): do it now, or say
+  in the reply that it could be done now and why it wasn't.
 - **Point to the durable place** (PR, issue, plan §), never to `handoff.md`: the handoff is replaced at the next
   wrap, the list is not, and two files that point at each other drift apart.
 - Nothing left for later: still run it with the merged list (it drops done items).
