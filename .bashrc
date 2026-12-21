@@ -45,8 +45,10 @@ export NVM_DIR="$HOME/.nvm"
 [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
-# Auto-start tmux if available and not already inside tmux
-if command -v tmux &>/dev/null && [ -z "$TMUX" ]; then
+# Auto-start tmux if available and not already inside tmux. Not in an ssh login: that is either a
+# direct look at a machine (plain shell) or the laptop's prefix g, which attaches tmux itself, so a
+# tmux never starts inside another one (flat tmux, .tmux.conf).
+if command -v tmux &>/dev/null && [ -z "$TMUX" ] && [ -z "${SSH_CONNECTION:-}" ]; then
   tmux attach -t default || tmux new -s default
 fi
 
