@@ -140,6 +140,16 @@ if command -v cmd.exe >/dev/null 2>&1; then
   fi
 fi
 
+# tmux plugins (theme, resurrect, continuum): tpm and the plugins listed in .tmux.conf. Without them
+# the bar has no theme and the bell "!" has no format to go into.
+if command -v tmux >/dev/null && command -v git >/dev/null; then
+  if [[ ! -d "$HOME/.tmux/plugins/tpm" ]]; then
+    git clone -q https://github.com/tmux-plugins/tpm "$HOME/.tmux/plugins/tpm"
+    echo "✅ Cloned tpm"
+  fi
+  "$HOME/.tmux/plugins/tpm/bin/install_plugins" >/dev/null && echo "✅ tmux plugins installed"
+fi
+
 # Enabling the timer is a manual step: it needs the restic password file
 # (~/.config/restic-wsl/password, kept outside this repo) and an initialized
 # repo first. Then: systemctl --user enable --now wsl-backup.timer
