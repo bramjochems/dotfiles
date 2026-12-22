@@ -54,6 +54,13 @@ end)
 
 -- ===== KEY BINDINGS =====
 config.keys = {
+  -- Ctrl+V pastes text. Dictation (Wispr Flow) puts its text on the clipboard and simulates Ctrl+V;
+  -- passed through, Claude Code would take it as "paste image". Images: Alt+V. Nvim block select: Ctrl+Q.
+  {
+    key = "v",
+    mods = "CTRL",
+    action = wezterm.action.PasteFrom("Clipboard"),
+  },
   -- Shell switching
   {
     key = "!",
