@@ -9,6 +9,9 @@ esac
 # Shared shell layer (also on servers): prompt, history, colors, common aliases, completion.
 . "$HOME/.config/shell/common.bash"
 
+# tmux and ssh don't pass this on; WezTerm and tmux (Tc) do show 24-bit colour, so tell programs.
+case "$TERM" in *256color*) export COLORTERM=truecolor ;; esac
+
 # Workstation aliases
 [ -f "$HOME/.bash_aliases" ] && . "$HOME/.bash_aliases"
 

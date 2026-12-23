@@ -126,6 +126,12 @@ for skill in "$DOTFILES_DIR"/claude/skills/*/; do
   name="$(basename "$skill")"
   link "claude/skills/$name" "$HOME/.claude/skills/$name"
 done
+# Claude Code agents: each file under claude/agents/ becomes ~/.claude/agents/<name>.
+mkdir -p "$HOME/.claude/agents"
+for agent in "$DOTFILES_DIR"/claude/agents/*.md; do
+  [ -f "$agent" ] || continue
+  link "claude/agents/$(basename "$agent")" "$HOME/.claude/agents/$(basename "$agent")"
+done
 # Claude Code hooks: each script under claude/hooks/ becomes ~/.claude/hooks/<name>.
 mkdir -p "$HOME/.claude/hooks"
 for hook in "$DOTFILES_DIR"/claude/hooks/*; do
