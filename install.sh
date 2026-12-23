@@ -100,6 +100,7 @@ link "./scripts/tmux-task.sh" "$HOME/.local/bin/tmux-task"
 link "./scripts/tmux-remote.sh" "$HOME/.local/bin/tmux-remote"
 link "./scripts/tmux-ssh.sh" "$HOME/.local/bin/tmux-ssh"
 link "./scripts/claude-profile.sh" "$HOME/.local/bin/claude-profile"
+link "./scripts/claude-private-sync.sh" "$HOME/.local/bin/claude-private-sync"
 # ~/.gitconfig is a small file of this machine's own that includes the shared one. Not a link: tools that
 # run `git config --global` (gh auth setup-git, git lfs install, editors) then write here, and never into
 # this public repo.
@@ -132,6 +133,18 @@ for agent in "$DOTFILES_DIR"/claude/agents/*.md; do
   [ -f "$agent" ] || continue
   link "claude/agents/$(basename "$agent")" "$HOME/.claude/agents/$(basename "$agent")"
 done
+# Global CLAUDE.md and voice file: private, in their own repo, where that is cloned:
+#   gh repo clone bramjochems/claude-private ~/claude-private
+#   systemctl --user enable --now claude-private-sync.timer
+if [[ -d "$HOME/claude-private" ]]; then
+  for item in CLAUDE.md voice; do
+    if [[ -L "$HOME/.claude/$item" || ! -e "$HOME/.claude/$item" ]]; then
+      ln -sfn "$HOME/claude-private/$item" "$HOME/.claude/$item"
+    else
+      echo "⚠️  Skipped ~/.claude/$item (exists and is not a link)"
+    fi
+  done
+fi
 # Claude Code hooks: each script under claude/hooks/ becomes ~/.claude/hooks/<name>.
 mkdir -p "$HOME/.claude/hooks"
 for hook in "$DOTFILES_DIR"/claude/hooks/*; do
@@ -147,6 +160,8 @@ link ".config/nvim" "$HOME/.config/nvim"
 mkdir -p "$HOME/.config/systemd/user"
 link ".config/systemd/user/wsl-backup.service" "$HOME/.config/systemd/user/wsl-backup.service"
 link ".config/systemd/user/wsl-backup.timer" "$HOME/.config/systemd/user/wsl-backup.timer"
+link ".config/systemd/user/claude-private-sync.service" "$HOME/.config/systemd/user/claude-private-sync.service"
+link ".config/systemd/user/claude-private-sync.timer" "$HOME/.config/systemd/user/claude-private-sync.timer"
 # WezTerm runs on Windows and reads its config from the Windows profile, before WSL is up, so a link
 # into WSL won't do: copy windows/wezterm.lua there. Edit the copy in this repo, then run
 # `install.sh --links` again (WezTerm reloads by itself). Skipped where there is no Windows (servers).

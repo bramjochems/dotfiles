@@ -1,0 +1,6 @@
+[Unit]
+Description=Sync ~/claude-private (global CLAUDE.md, voice file) with GitHub
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/claude-private-sync
