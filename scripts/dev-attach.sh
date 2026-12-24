@@ -23,4 +23,10 @@ cd "$dir"
 # DEV_ATTACH tells the bell (Claude hook, long commands) to ring on this terminal: the laptop's tmux
 # then marks the window, as it does for local ones.
 export DEV_ATTACH="$rel"
+# Reattaching from a new window of the same size left the screen empty (seen 2026-12-24): programs such
+# as Claude Code only redraw when the size really changes. So attach one row short, then set it right.
+if [ -S "$sock" ] && tty=$(tty) && read -r rows _ < <(stty size) && [ "${rows:-0}" -gt 2 ]; then
+  stty rows $((rows - 1))
+  (sleep 0.5; stty rows "$rows" <"$tty") >/dev/null 2>&1 &
+fi
 exec dtach -A "$sock" -E -z -r winch bash
