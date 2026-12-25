@@ -48,8 +48,10 @@ elif [ "$(tmux display -p -t "$pane" '#{pane_current_command}')" = ssh ]; then
   [[ $args =~ ^ssh\ ([A-Za-z0-9._@][A-Za-z0-9._@-]*)$ ]] && host=${BASH_REMATCH[1]}
 fi
 
+# @host on the new pane (empty = laptop) wins from the window's: the bar shows it (tmux-bell-mark.sh).
 if [ -n "$host" ]; then
-  tmux split-window "$dir" -t "$pane" "$HOME/dotfiles/scripts/tmux-split.sh --shell $host${rel:+ $rel}"
+  new=$(tmux split-window "$dir" -t "$pane" -P -F '#{pane_id}' "$HOME/dotfiles/scripts/tmux-split.sh --shell $host${rel:+ $rel}")
 else
-  tmux split-window "$dir" -t "$pane" -c "$(tmux display -p -t "$pane" '#{pane_current_path}')"
+  new=$(tmux split-window "$dir" -t "$pane" -P -F '#{pane_id}' -c "$(tmux display -p -t "$pane" '#{pane_current_path}')")
 fi
+tmux set-option -p -t "$new" @host "$host"
