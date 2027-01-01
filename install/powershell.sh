@@ -15,8 +15,17 @@ KEYRING=/usr/share/keyrings/microsoft-prod.gpg
 
 echo "📦 Installing PowerShell..."
 
-echo "🔑 Adding Microsoft GPG key..."
-curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | \
+# Microsoft signs its repos for Ubuntu 26.04 and later with a newer key (microsoft-rolling.asc, today the
+# 2025 key); the repos for older releases keep the 2015 key (microsoft.asc), which 26.04's apt refuses
+# anyway because of its SHA1 signatures. The wrong key gives "OpenPGP signature verification failed".
+if dpkg --compare-versions "$VERSION_ID" ge 26.04; then
+  KEY_URL=https://packages.microsoft.com/keys/microsoft-rolling.asc
+else
+  KEY_URL=https://packages.microsoft.com/keys/microsoft.asc
+fi
+
+echo "🔑 Adding Microsoft GPG key ($(basename "$KEY_URL"))..."
+curl -fsSL "$KEY_URL" | \
   sudo gpg --dearmor --yes -o "$KEYRING"
 sudo chmod go+r "$KEYRING"
 
