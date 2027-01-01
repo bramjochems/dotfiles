@@ -71,13 +71,7 @@
           "PackageIdentifier": "Mozilla.Thunderbird.nl"
         },
         {
-          "PackageIdentifier": "Nvidia.GeForceNow"
-        },
-        {
           "PackageIdentifier": "OpenShot.OpenShot"
-        },
-        {
-          "PackageIdentifier": "OpenVPNTechnologies.OpenVPN"
         },
         {
           "PackageIdentifier": "paolosalvatori.ServiceBusExplorer"
