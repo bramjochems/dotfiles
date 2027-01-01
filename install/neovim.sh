@@ -37,7 +37,11 @@ sudo apt install -y \
   unzip \
   build-essential \
   python3-pip \
-  zenity
+  zenity \
+  luarocks \
+  lua5.1
+# luarocks + lua5.1: lazy.nvim builds some plugins' rocks with them. Without them it falls back to building
+# its own (hererocks), which failed on Ubuntu 26.04 with "luarocks is required" on many plugins.
 
 # Ensure fd is available as `fd`
 if ! command -v fd >/dev/null 2>&1; then
