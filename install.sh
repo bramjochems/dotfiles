@@ -222,6 +222,16 @@ if [[ -x "$DOTFILES_DIR/install/apt.sh" ]]; then
   "$DOTFILES_DIR/install/apt.sh"
 fi
 
+# nvm + node (before the steps that use npm). Each step runs as its own process, so put nvm's node on
+# PATH here for the steps that follow.
+if [[ -x "$DOTFILES_DIR/install/nvm.sh" ]]; then
+  "$DOTFILES_DIR/install/nvm.sh"
+  nvm_bin="$(bash -c '. "$HOME/.nvm/nvm.sh" --no-use >/dev/null 2>&1 && dirname "$(nvm which default)"' 2>/dev/null || true)"
+  [[ -d "$nvm_bin" ]] && export PATH="$nvm_bin:$PATH"
+else
+  echo "⚠️  nvm install script not found or not executable"
+fi
+
 # Azure Functions Core Tools install
 if [[ -x "$DOTFILES_DIR/install/azure-functions-core-tools.sh" ]]; then
   "$DOTFILES_DIR/install/azure-functions-core-tools.sh"
