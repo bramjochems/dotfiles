@@ -20,6 +20,7 @@ SSH_ENV="$HOME/.ssh/agent.env"
 start_agent() {
   (
     umask 077
+    mkdir -p "$HOME/.ssh" # a new machine has no ~/.ssh yet: without it every shell complains about agent.env
     ssh-agent >"$SSH_ENV"
   )
   . "$SSH_ENV" >/dev/null

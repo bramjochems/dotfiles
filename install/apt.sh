@@ -18,7 +18,6 @@ sudo apt install -y \
   ripgrep \
   fd-find \
   tmux \
-  starship \
   fzf \
   rsync \
   gdu \
@@ -27,6 +26,12 @@ sudo apt install -y \
   restic \
   sox \
   libsox-fmt-pulse
+
+# starship from its own installer (into /usr/local/bin, ahead of /usr/bin), not apt: Ubuntu 26.04 ships
+# 1.22, older than .config/starship.toml (its [cpp] block needs 1.23: "Unknown key" on every prompt), and
+# 24.04 has no package at all.
+echo "📦 Installing starship..."
+curl -fsSL https://starship.rs/install.sh | sh -s -- --yes
 
 # Symlink fd -> fdfind if not already present
 if ! command -v fd >/dev/null 2>&1; then
