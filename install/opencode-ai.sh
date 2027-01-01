@@ -3,7 +3,9 @@ set -euo pipefail
 
 echo "📦 Installing OpenCode.ai (SST)..."
 
-npm install -g opencode-ai
+# Into ~/.local (bin: ~/.local/bin, already on PATH): a plain global install needs root when node comes
+# from apt, and would leave root-owned files.
+npm install -g --prefix "$HOME/.local" opencode-ai
 
 echo "✅ OpenCode CLI installed. Version:"
-opencode --version
+"$HOME/.local/bin/opencode" --version
