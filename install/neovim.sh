@@ -11,12 +11,20 @@ LAZYVIM_REPO="https://github.com/LazyVim/starter"
 LAZYPATH="$HOME/.local/share/nvim/lazy/lazy.nvim"
 TMP_DIR="$(mktemp -d)"
 
-echo "⬇️ Installing Neovim (AppImage)..."
-VERSION=$(curl -s https://api.github.com/repos/neovim/neovim/releases/latest | grep tag_name | cut -d '"' -f 4)
-URL="https://github.com/neovim/neovim/releases/download/${VERSION}/nvim.appimage"
-curl -Lo "$TMP_DIR/nvim.appimage" "$URL"
-chmod +x "$TMP_DIR/nvim.appimage"
-sudo mv "$TMP_DIR/nvim.appimage" "$NVIM_BIN"
+echo "⬇️ Installing Neovim (release tarball)..."
+# The release tarball, unpacked under /opt, with a link in /usr/local/bin. Not the AppImage: its file name
+# changed upstream (the old URL answers "Not Found"), and it needs FUSE. -f makes curl fail on an HTTP
+# error, so a missing file stops the install here and never lands as a fake binary.
+case "$(uname -m)" in
+  x86_64) NVIM_ARCH=x86_64 ;;
+  aarch64|arm64) NVIM_ARCH=arm64 ;;
+  *) echo "Unsupported architecture for Neovim: $(uname -m)" >&2; exit 1 ;;
+esac
+URL="https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${NVIM_ARCH}.tar.gz"
+curl -fLo "$TMP_DIR/nvim.tar.gz" "$URL"
+sudo rm -rf "/opt/nvim-linux-${NVIM_ARCH}"
+sudo tar -C /opt -xzf "$TMP_DIR/nvim.tar.gz"
+sudo ln -sfn "/opt/nvim-linux-${NVIM_ARCH}/bin/nvim" "$NVIM_BIN"
 rm -rf "$TMP_DIR"
 echo "✅ Neovim installed: $($NVIM_BIN --version | head -n 1)"
 
