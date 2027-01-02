@@ -58,12 +58,15 @@ fi
 
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"   # only where install/rust.sh ran
 
+# On WSL, open links in the Windows browser (xdg-open, az login, gh).
+[ -e /mnt/c/Windows/System32/rundll32.exe ] && export BROWSER="$HOME/.local/bin/win-browser"
+
 # Profiles per project tree.
 # Azure CLI (and AWS): Medi-Invest and RAWC each keep their own logins and default subscription, so
 # `az login` for one never changes the other. Anywhere else az uses ~/.azure. Claude Code sessions get
 # the same through "env" in each project's .claude/settings.local.json.
 # Claude Code account: projects/rawc uses the RAWC claude.ai account (~/.claude-rawc, made by
-# claude-profile; it shares CLAUDE.md, skills and memory with ~/.claude). This one must come from the
+# claude-profile; it shares CLAUDE.md, settings and own skills with ~/.claude, not memory). This one must come from the
 # shell: CLAUDE_CONFIG_DIR cannot be set in a project's settings.
 _profiles_for_dir() {
   local s=$? # runs before the prompt: hand the last command's exit code on to starship

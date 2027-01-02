@@ -101,6 +101,7 @@ link "./scripts/tmux-task.sh" "$HOME/.local/bin/tmux-task"
 link "./scripts/tmux-remote.sh" "$HOME/.local/bin/tmux-remote"
 link "./scripts/tmux-ssh.sh" "$HOME/.local/bin/tmux-ssh"
 link "./scripts/claude-profile.sh" "$HOME/.local/bin/claude-profile"
+link "./scripts/win-browser.sh" "$HOME/.local/bin/win-browser"
 link "./scripts/claude-private-sync.sh" "$HOME/.local/bin/claude-private-sync"
 # ~/.gitconfig is a small file of this machine's own that includes the shared one. Not a link: tools that
 # run `git config --global` (gh auth setup-git, git lfs install, editors) then write here, and never into
