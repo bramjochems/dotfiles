@@ -17,7 +17,8 @@ winget import -i <dotfiles>\windows\winget.json --accept-package-agreements --ac
 ```
 
 (`<dotfiles>` = this repo, e.g. `\\wsl.localhost\Ubuntu\home\<user>\dotfiles`). Install Office from the Microsoft 365
-portal and WSL with `wsl --install` first; then run `install.sh` inside WSL.
+portal and WSL with `wsl --install` first; then set up WSL with the laptop
+playbook (`~/homelab/ansible/laptop.yml`), which also links these dotfiles.
 
 Add or drop an app: `winget install <id>` / `winget uninstall <id>` and
 update this list (`winget search <name>` gives the id). Not in the list on

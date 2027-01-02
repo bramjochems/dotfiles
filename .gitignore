@@ -21,7 +21,6 @@ gitui.log
 # Neovim upstream starter (not tracked intentionally)
 .config/nvim-upstream/
 .config/nvim/.neoconf.json
-.config/nvim/lazyvim.json
 
 # Environment variables with secrets
 .env

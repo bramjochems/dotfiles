@@ -67,16 +67,16 @@ if [[ "${1:-}" == "--minimal" ]]; then
   exit 0
 fi
 
-# --links: the full set of links (shell, tmux, git, nvim, Claude skills and hooks) without running the
-# install scripts: for Debian dev boxes whose packages come from ~/homelab/ansible (tasks/dev-shell.yml).
+# --links (also the default): the full set of links (shell, tmux, git, nvim, Claude skills and hooks).
+# Installs no packages: those come from ~/homelab/ansible (laptop.yml, tasks/dev-shell.yml).
 # Like --minimal, keeps an existing plain ~/.bashrc as ~/.bashrc.pre-dotfiles.
-LINKS_ONLY=false
-if [[ "${1:-}" == "--links" ]]; then
-  LINKS_ONLY=true
-  if [[ -e "$HOME/.bashrc" && ! -L "$HOME/.bashrc" ]]; then
-    mv "$HOME/.bashrc" "$HOME/.bashrc.pre-dotfiles"
-    echo "📦 Kept the old ~/.bashrc as ~/.bashrc.pre-dotfiles"
-  fi
+if [[ "${1:---links}" != "--links" ]]; then
+  echo "Usage: install.sh [--links | --minimal]" >&2
+  exit 2
+fi
+if [[ -e "$HOME/.bashrc" && ! -L "$HOME/.bashrc" ]]; then
+  mv "$HOME/.bashrc" "$HOME/.bashrc.pre-dotfiles"
+  echo "📦 Kept the old ~/.bashrc as ~/.bashrc.pre-dotfiles"
 fi
 
 echo "🔗 Linking dotfiles..."
@@ -193,120 +193,6 @@ fi
 # (~/.config/restic-wsl/password, kept outside this repo) and an initialized
 # repo first. Then: systemctl --user enable --now wsl-backup.timer
 
-if $LINKS_ONLY; then
-  claude_settings_hook
-  echo
-  echo "✅ Links done (no install scripts: --links)."
-  exit 0
-fi
-
-echo
-echo "🚀 Running install scripts..."
-
-# Neovim install
-if [[ -x "$DOTFILES_DIR/install/neovim.sh" ]]; then
-  "$DOTFILES_DIR/install/neovim.sh"
-else
-  echo "⚠️  Neovim install script not found or not executable"
-fi
-
-# Lazygit install
-if [[ -x "$DOTFILES_DIR/install/lazygit.sh" ]]; then
-  "$DOTFILES_DIR/install/lazygit.sh"
-else
-  echo "⚠️  Lazygit install script not found or not executable"
-fi
-
-# APT setup
-if [[ -x "$DOTFILES_DIR/install/apt.sh" ]]; then
-  "$DOTFILES_DIR/install/apt.sh"
-fi
-
-# nvm + node (before the steps that use npm). Each step runs as its own process, so put nvm's node on
-# PATH here for the steps that follow.
-if [[ -x "$DOTFILES_DIR/install/nvm.sh" ]]; then
-  "$DOTFILES_DIR/install/nvm.sh"
-  nvm_bin="$(bash -c '. "$HOME/.nvm/nvm.sh" --no-use >/dev/null 2>&1 && dirname "$(nvm which default)"' 2>/dev/null || true)"
-  [[ -d "$nvm_bin" ]] && export PATH="$nvm_bin:$PATH"
-else
-  echo "⚠️  nvm install script not found or not executable"
-fi
-
-# Azure Functions Core Tools install
-if [[ -x "$DOTFILES_DIR/install/azure-functions-core-tools.sh" ]]; then
-  "$DOTFILES_DIR/install/azure-functions-core-tools.sh"
-else
-  echo "⚠️  Azure Functions Core Tools install script not found or not executable"
-fi
-
-# Google Cloud CLI install
-if [[ -x "$DOTFILES_DIR/install/google-cloud-cli.sh" ]]; then
-  "$DOTFILES_DIR/install/google-cloud-cli.sh"
-else
-  echo "⚠️  Google Cloud CLI install script not found or not executable"
-fi
-
-# AWS CLI install
-if [[ -x "$DOTFILES_DIR/install/aws-cli.sh" ]]; then
-  "$DOTFILES_DIR/install/aws-cli.sh"
-else
-  echo "⚠️  AWS CLI install script not found or not executable"
-fi
-
-# GitHub CLI install
-if [[ -x "$DOTFILES_DIR/install/github-cli.sh" ]]; then
-  "$DOTFILES_DIR/install/github-cli.sh"
-else
-  echo "⚠️  GitHub CLI install script not found or not executable"
-fi
-
-# PowerShell 7 + Exchange Online module (M365 admin)
-if [[ -x "$DOTFILES_DIR/install/powershell.sh" ]]; then
-  "$DOTFILES_DIR/install/powershell.sh"
-else
-  echo "⚠️  PowerShell install script not found or not executable"
-fi
-
-# Claude Code install
-if [[ -x "$DOTFILES_DIR/install/claude-code.sh" ]]; then
-  "$DOTFILES_DIR/install/claude-code.sh"
-else
-  echo "⚠️  Claude Code install script not found or not executable"
-fi
-
 claude_settings_hook
-
-# Codex CLI install
-if [[ -x "$DOTFILES_DIR/install/codex-cli.sh" ]]; then
-  "$DOTFILES_DIR/install/codex-cli.sh"
-else
-  echo "⚠️  Codex CLI install script not found or not executable"
-fi
-
-# OpenCode.ai (SST) install
-if [[ -x "$DOTFILES_DIR/install/opencode-ai.sh" ]]; then
-  "$DOTFILES_DIR/install/opencode-ai.sh"
-else
-  echo "⚠️  OpenCode.ai (SST) install script not found or not executable"
-fi
-
-# Rust install
-if [[ -x "$DOTFILES_DIR/install/rust.sh" ]]; then
-  "$DOTFILES_DIR/install/rust.sh"
-else
-  echo "⚠️  Rust install script not found or not executable"
-fi
-
-# LaTeX (texlive-full is several GB; used by pandoc md -> pdf/docx scripts)
-if [[ -x "$DOTFILES_DIR/install/latex.sh" ]]; then
-  "$DOTFILES_DIR/install/latex.sh"
-else
-  echo "⚠️  LaTeX install script not found or not executable"
-fi
-
-# Add more install scripts below
-# "$DOTFILES_DIR/install/neovim.sh"
-# "$DOTFILES_DIR/install/tmux.sh"
-
 echo
-echo "✅ Dotfiles setup complete."
+echo "✅ Links done. Packages and tools: ~/homelab/ansible/laptop.yml (servers: guest-dev.yml)."

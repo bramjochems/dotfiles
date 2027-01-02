@@ -18,7 +18,7 @@ require("lazy").setup({
   spec = {
     -- add LazyVim and import its plugins
     { "LazyVim/LazyVim", import = "lazyvim.plugins" },
-    -- markdown: render-markdown + markdown-preview (tracked here, since lazyvim.json is not in git)
+    -- markdown: render-markdown + markdown-preview (the other extras are in lazyvim.json)
     { import = "lazyvim.plugins.extras.lang.markdown" },
     -- import/override with your plugins
     { import = "plugins" },

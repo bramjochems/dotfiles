@@ -73,7 +73,7 @@ PARENT="$(dirname "$DIR")"
 REMOTE_FILE="$REMOTE_ROOT/$REL.tar.zst"
 REMOTE_DIR="$(dirname "$REMOTE_FILE")"
 
-need() { command -v "$1" >/dev/null || { echo "missing: $1 (install via ~/dotfiles/install/apt.sh)" >&2; exit 1; }; }
+need() { command -v "$1" >/dev/null || { echo "missing: $1 (install it via ~/homelab/ansible)" >&2; exit 1; }; }
 need tar
 ((GO)) && { need zstd; need rsync; need sha256sum; }
 
