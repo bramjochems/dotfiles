@@ -9,11 +9,11 @@
 # Exception: a folder holding a .no-backup file (customer data kept on this
 # machine only) is left out; the dry run lists it with the other excludes.
 #
-# Target defaults: ARCHIVE_HOST=chuwi-nas, ARCHIVE_ROOT=/export/bram/archive
+# Target defaults: ARCHIVE_HOST=desk-nas, ARCHIVE_ROOT=/export/bram/archive
 # (backed up weekly by restic; see homelab backup.md).
 set -euo pipefail
 
-REMOTE_HOST="${ARCHIVE_HOST:-chuwi-nas}"
+REMOTE_HOST="${ARCHIVE_HOST:-desk-nas}"
 REMOTE_ROOT="${ARCHIVE_ROOT:-/export/bram/archive}"
 PROJECTS_ROOT="$(realpath "${PROJECTS_ROOT:-$HOME/projects}")"
 ZSTD_LEVEL="${ZSTD_LEVEL:-12}"
