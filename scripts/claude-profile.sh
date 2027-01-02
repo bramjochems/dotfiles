@@ -2,9 +2,9 @@
 # claude-profile: make (or repair) a second Claude Code config dir, ~/.claude-<name>, for another
 # claude.ai account. It gets its own login (.credentials.json, .claude.json); everything that is
 # "how Bram works" links back to ~/.claude, so both accounts share it:
-#   CLAUDE.md, agents, commands, hooks, settings, keybindings, voice, plans, and each of his own skills.
+#   CLAUDE.md, agents, commands, hooks, settings, keybindings, voice, and each of his own skills.
 # Kept per account, because it holds one company's data or comes from that account:
-#   projects (per-project memory and session transcripts), history.jsonl (prompt history), plugins,
+#   projects (per-project memory and session transcripts), history.jsonl (prompt history), plans, plugins,
 #   skills/synced, and runtime state (sessions, jobs, caches, telemetry).
 #
 #   claude-profile rawc      then: cd into a rawc project, run claude, /login with that account
@@ -15,8 +15,8 @@ set -euo pipefail
 name="${1:?usage: claude-profile <name>}"
 main="$HOME/.claude"
 dir="$HOME/.claude-$name"
-shared=(CLAUDE.md agents commands hooks settings.json keybindings.json voice plans)
-separate=(projects history.jsonl plugins skills)
+shared=(CLAUDE.md agents commands hooks settings.json keybindings.json voice)
+separate=(projects history.jsonl plans plugins skills)
 
 mkdir -p "$dir"
 chmod 700 "$dir"
